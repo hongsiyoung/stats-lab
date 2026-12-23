@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 예비대학 Day 1 · 데이터 읽기</title>
+<meta name="claude:search" content="대학 신입생 기초 통계 실습 1일차 페이지. 무작위 응답 동전 시뮬레이션, 브라우저에서 바로 실행되는 R 코드 셀, 자료의 종류 분류 퀴즈, 반응속도 측정 게임과 그 기록을 R로 요약하는 실습, 빈칸 채우기 코드와 정답 보기, 줄 단위 실행, 평균과 중앙값 끌기 데모, 히스토그램 구간 조절, 상자그림 해부, 원그래프와 막대그래프 비교, 과제가 들어 있다. 인터랙티브 통계 교재, 실습 노트북과 비슷하다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#17181c,#eceef3);--mute:light-dark(#5b5f6b,#a3a8b5);--line:light-dark(#e2e4ea,#2a2e38);--panel:light-dark(#f3f4f8,#171a21);--band:light-dark(#2448d8,#1a2f8c);--a:light-dark(#efa400,#ffc83d);--b:light-dark(#2448d8,#8fa8ff);--m:light-dark(#d23a3a,#ff7a7a);--go:#17b26a;--wait:#c8343c;--ok:light-dark(#1d7f4e,#5fd39a);--bad:light-dark(#c1121f,#ff8a8a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.alt{background:var(--panel)}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{line-height:1.15;margin:0 0 .45em;font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(26px,3.2vw,36px)}h3{font-size:clamp(19px,2vw,22px);margin-top:1.6em}
+p{margin:0 0 1em;max-width:70ch}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code,pre,textarea.code{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+code{font-size:.92em;background:var(--panel);padding:1px 5px;border-radius:5px}.alt code{background:var(--bg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--band);color:#fff}
+.hero h1{font-size:clamp(34px,5.2vw,54px);margin-bottom:.3em}
+.hero .eyebrow{margin:0 0 .5em;font-size:clamp(15px,1.6vw,18px);font-weight:600;letter-spacing:.02em;opacity:.85}
+.hero .lead{font-size:clamp(16px,1.7vw,19px);opacity:.93;max-width:62ch}
+.agenda{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:26px}
+@media(max-width:900px){.agenda{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.agenda{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.agenda a{color:#fff;text-decoration:none;background:rgba(255,255,255,.12);border-radius:12px;padding:12px 14px;display:block;min-height:76px}
+.agenda a:hover{background:rgba(255,255,255,.2)}
+.agenda b{display:block;font-size:16px;line-height:1.3}
+.agenda span{font-size:13px;opacity:.8}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:15px;display:inline-flex;align-items:center;gap:8px}
+.seg button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.btn{min-height:44px;padding:6px 14px;border-radius:10px;border:0;background:var(--panel);font-size:15px}
+.alt .btn{background:var(--bg)}
+.btn.pri{background:var(--a);color:#1b1400;font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border-radius:16px;padding:clamp(14px,2vw,22px)}
+.alt .card{background:var(--bg)}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.kv div{background:var(--bg);border-radius:10px;padding:8px 12px}
+.alt .kv div{background:var(--panel)}
+.kv .k{font-size:13px;color:var(--mute)}
+.kv .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+.hint{font-size:14px;color:var(--mute)}
+svg text{font-family:"IBM Plex Sans KR",system-ui,sans-serif}
+</style>
+<header class="band hero">
+  <div class="in">
+    <p class="eyebrow">2027 예비대학 · Day 1</p>
+    <h1>숫자와 그래프로 데이터 읽기</h1>
+  </div>
+</header>
+
+<!-- ============ 통계학이란 ============ -->
+<style>
+#rrsvg{width:100%;max-width:420px;display:block;margin:0 auto}
+.rrlegend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);justify-content:center;margin-top:8px}
+.rrlegend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.slider{display:flex;align-items:center;gap:12px;margin:10px 0}
+.slider input{flex:1;accent-color:var(--b);height:28px}
+.slider output{font-weight:700;font-variant-numeric:tabular-nums;min-width:3.5em;text-align:right}
+.flow{display:grid;gap:8px;margin:16px 0}
+.flow div{display:flex;gap:12px;align-items:center;background:var(--panel);border-radius:12px;padding:10px 14px}
+.flow b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--a);color:#1b1400}
+</style>
+<section id="intro" class="band">
+  <div class="in two">
+    <div>
+      <h2>통계학은 "보이지 않는 것"을 숫자로 추정하는 방법이에요</h2>
+      <p>"시험에서 커닝해 본 적 있나요?"라고 직접 물으면 솔직하게 답할 사람은 거의 없어요. 그런데 통계학을 쓰면 <strong>누가 그랬는지는 아무도 모르게 하면서</strong> 전체 비율은 알아낼 수 있어요.</p>
+      <div class="flow">
+        <div><b>1</b><span>각자 몰래 동전을 던져요.</span></div>
+        <div><b>2</b><span><strong>앞면</strong>이면 질문에 솔직하게 답해요.</span></div>
+        <div><b>3</b><span><strong>뒷면</strong>이면 무조건 "네"라고 답해요.</span></div>
+      </div>
+      <p>"네"라는 답은 진짜일 수도, 동전 때문일 수도 있어서 개인의 비밀은 지켜져요. 하지만 뒷면은 절반쯤 나오니까 <code>"네" 비율 = ½ × 진짜 비율 + ½</code>이고, 거꾸로 풀면 <strong>진짜 비율 ≈ 2 × ("네" 비율) − 1</strong>이에요.</p>
+      <p class="hint">해보기: 오른쪽에서 진짜 비율을 정하고 여러 번 물어보세요. 추정값이 진짜 값 근처에서 오르내리나요? 이렇게 매번 달라지는 "흔들림"이 앞으로 3일 동안 배울 통계의 핵심 주제예요.</p>
+    </div>
+    <div class="card">
+      <div class="slider"><label for="rrp">진짜로 해본 사람 비율<br><span class="hint">(원래는 아무도 모르는 값)</span></label><input type="range" id="rrp" min="0" max="60" step="5" value="20"><output id="rrpv">20%</output></div>
+      <svg id="rrsvg" viewBox="0 0 400 400" role="img" aria-label="학생 100명의 응답"></svg>
+      <div class="rrlegend"><span><i style="background:var(--a)"></i>"네"라고 답함</span><span><i style="background:var(--line)"></i>"아니요"</span><span id="rrRingLegend" hidden><i style="background:transparent;box-shadow:inset 0 0 0 2.5px var(--m)"></i>진짜로 해본 사람</span></div>
+      <div class="kv">
+        <div><div class="k">"네" 비율</div><div class="v" id="rrY">–</div></div>
+        <div><div class="k">추정한 진짜 비율</div><div class="v" id="rrHat">–</div></div>
+        <div><div class="k">실제 진짜 비율</div><div class="v" id="rrTrue">20%</div></div>
+      </div>
+      <div class="seg" style="margin-top:12px"><button class="btn pri" id="rrAsk">100명에게 물어보기</button><button class="btn" id="rrReveal">누가 진짜인지 보기</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ R 문법 ============ -->
+<style>
+.cells{display:grid;gap:18px;margin-top:18px}
+.cell{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media(max-width:900px){.cell{grid-template-columns:minmax(0,1fr)}}
+.cell .lab{grid-column:1/-1;font-weight:600;margin:0 0 -4px}
+.cell .lab span{font-weight:400;color:var(--mute);font-size:15px}
+.ed{background:#14161c;border-radius:12px;overflow:hidden}
+.ed textarea{display:block;width:100%;border:0;resize:vertical;background:transparent;color:#e8eaf0;padding:14px 16px;font-size:15px;line-height:1.6;tab-size:2;white-space:pre;overflow:auto;min-height:90px}
+.ed .bar2{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#1d2029}
+.ed .bar2 button{min-height:44px;padding:6px 14px;border-radius:9px;border:0;background:#2b2f3b;color:#e8eaf0;font-size:15px}
+.ed .bar2 .run{background:var(--a);color:#1b1400;font-weight:700}
+.ed .bar2 .run:disabled{opacity:.5;cursor:wait}
+.out{background:var(--panel);border-radius:12px;padding:12px 14px;min-height:60px}
+.alt .out{background:var(--bg)}
+.out pre{margin:0;font-size:14px;line-height:1.55;white-space:pre-wrap}
+.out pre.e{color:var(--bad)}
+.out canvas{width:100%;max-width:640px;height:auto;display:block;margin:0 auto 8px;border-radius:8px;background:#fff}
+.out{max-height:80vh;overflow:auto}
+.out pre.echo{color:var(--mute);margin-top:8px}.out pre.echo:first-child{margin-top:0}
+.ed .bar2 .runl{background:#3a3f4f}
+.ed .bar2 .sa[aria-expanded=true]{background:#e8eaf0;color:#14161c}
+.ans{border-top:1px solid #2b2f3b;background:#101217}
+.ans .ah{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;color:#9aa0ad;font-size:13px}
+.ans .ah button{min-height:40px;padding:4px 12px;border-radius:8px;border:0;background:#2b2f3b;color:#e8eaf0;font-size:14px}
+.ans pre{margin:0;padding:4px 16px 14px;color:#b9f6ca;font-size:14px;line-height:1.6;white-space:pre;overflow-x:auto}
+.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 6px}
+@media(max-width:700px){.keys{grid-template-columns:minmax(0,1fr)}}
+.keys div{background:var(--bg);border-radius:12px;padding:10px 14px}
+.keys span{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+kbd{font-family:"IBM Plex Mono",monospace;font-size:13px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.out .empty{color:var(--mute);font-size:14px;margin:0}
+#rpill{position:fixed;left:12px;bottom:12px;z-index:9;font-size:14px;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+#rpill i{width:9px;height:9px;border-radius:50%;background:var(--a)}
+#rpill.ok i{background:#3fd08a}#rpill.err i{background:#ff6b6b}
+#rpill.ok{opacity:.85}
+.cell .tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;margin-right:8px;vertical-align:2px;background:var(--line);color:var(--ink)}
+.cell .tag.t2{background:var(--a);color:#1b1400}
+.cell .q{grid-column:1/-1;margin:0;padding:10px 14px;border-left:4px solid var(--a);border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--a) 12%,transparent)}
+.cell.pr{margin-bottom:10px}
+.ed textarea::placeholder{color:#7d8394}
+#rpill[hidden]{display:none}
+</style>
+<section id="rbasic" class="band alt">
+  <div class="in">
+    <h2>기본적인 R 문법 알아보기</h2>
+    <p>이 페이지의 코드 칸에서는 설치 없이 바로 R을 실행할 수 있어요. 주제마다 <strong>예시</strong> 코드를 먼저 실행해 결과를 확인하고, 이어지는 <strong>연습</strong> 문제는 직접 코드를 작성해 풀어 보세요. 막히면 <strong>정답 보기</strong>로 확인할 수 있어요. 한 칸에서 만든 변수는 아래 칸에서도 그대로 쓸 수 있어요.</p>
+    <div class="keys"><div><b>줄 실행</b> · <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd><span>커서가 있는 줄(또는 선택한 부분)만 실행하고 다음 줄로 넘어가요. 여러 줄에 걸친 명령은 한 덩어리로 실행돼요.</span></div><div><b>전체 실행</b> · <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>Enter</kbd><span>칸 전체를 처음부터 끝까지 실행해요. RStudio와 같은 단축키예요.</span></div></div>
+    <div class="cells">
+      <div class="cell ex" data-k="b1"><p class="lab"><span class="tag">예시</span>R은 똑똑한 계산기 <span>· 한 줄에 하나씩 결과가 나와요</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드">1 + 2
+10 / 3
+2 ^ 10      # 2의 10제곱 (# 뒤는 설명, 실행 안 됨)
+sqrt(144)   # 제곱근</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div>
+      <div class="cell pr" data-k="b1q"><p class="lab"><span class="tag t2">연습</span>계산해 보기</p><p class="q">① 365일은 몇 주일까요? ② 2를 20번 곱하면 얼마일까요?</p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드" placeholder="여기에 직접 코드를 써 보세요"></textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="sa" aria-expanded="false">정답 보기</button><button class="rs">지우기</button><button class="cp">복사</button></div><div class="ans" hidden><div class="ah"><span>정답 예시</span><button class="ins">편집창에 넣기</button></div><pre>365 / 7
+2 ^ 20</pre></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div>
+
+      <div class="cell ex" data-k="b2"><p class="lab"><span class="tag">예시</span>값에 이름 붙이기 <span>· <code>&lt;-</code> 는 "오른쪽 값을 왼쪽 이름에 저장"</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드">x &lt;- 5
+y &lt;- x * 2
+y</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div>
+      <div class="cell pr" data-k="b2q"><p class="lab"><span class="tag t2">연습</span>내 나이 저장하기</p><p class="q">내 나이를 <code>age</code>라는 이름에 저장하고, 10년 뒤 나이를 계산해 보세요.</p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드" placeholder="여기에 직접 코드를 써 보세요"></textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="sa" aria-expanded="false">정답 보기</button><button class="rs">지우기</button><button class="cp">복사</button></div><div class="ans" hidden><div class="ah"><span>정답 예시</span><button class="ins">편집창에 넣기</button></div><pre>age &lt;- 20
+age + 10</pre></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div>
+
+      <div class="cell ex" data-k="b3"><p class="lab"><span class="tag">예시</span>여러 값을 한 번에: 벡터 <span>· c()로 묶어요</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드">scores &lt;- c(78, 92, 65, 88, 95)
+length(scores)          # 몇 개?
+sum(scores)             # 합
+mean(scores)            # 평균
+scores[2]               # 두 번째 값
+scores[scores &gt;= 80]    # 80점 이상만 골라내기</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div>
+      <div class="cell pr" data-k="b3q"><p class="lab"><span class="tag t2">연습</span>친구들 키</p><p class="q">친구 5명의 키 172, 165, 180, 158, 169를 <code>h</code>에 저장하고 ① 평균 ② 세 번째 값 ③ 170 이상인 값만 구해 보세요.</p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드" placeholder="여기에 직접 코드를 써 보세요"></textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="sa" aria-expanded="false">정답 보기</button><button class="rs">지우기</button><button class="cp">복사</button></div><div class="ans" hidden><div class="ah"><span>정답 예시</span><button class="ins">편집창에 넣기</button></div><pre>h &lt;- c(172, 165, 180, 158, 169)
+mean(h)
+h[3]
+h[h &gt;= 170]</pre></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div>
+
+      <div class="cell ex" data-k="b4"><p class="lab"><span class="tag">예시</span>규칙 있는 수 만들기 <span>· 시뮬레이션할 때 자주 써요</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드">1:10
+seq(0, 100, by = 10)    # 0부터 100까지 10씩 커지게
+rep("앞면", 3)           # "앞면"을 3번 반복</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div>
+      <div class="cell pr" data-k="b4q"><p class="lab"><span class="tag t2">연습</span>규칙 만들기</p><p class="q">① 1부터 99까지의 홀수(1, 3, 5, …, 99)를 만들어 보세요. ② "가위", "바위", "보"를 순서대로 두 바퀴 반복해 보세요.</p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드" placeholder="여기에 직접 코드를 써 보세요"></textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="sa" aria-expanded="false">정답 보기</button><button class="rs">지우기</button><button class="cp">복사</button></div><div class="ans" hidden><div class="ah"><span>정답 예시</span><button class="ins">편집창에 넣기</button></div><pre>seq(1, 99, by = 2)
+rep(c("가위", "바위", "보"), 2)</pre></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div>
+
+      <div class="cell ex" data-k="b5"><p class="lab"><span class="tag">예시</span>표 모양 데이터: data.frame <span>· 엑셀 표와 비슷해요. 열 하나는 $로 꺼내요</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드">friends &lt;- data.frame(
+  name   = c("민수", "지은", "현우", "서연"),
+  height = c(172, 165, 180, 158),
+  hand   = c("오른손", "오른손", "왼손", "오른손")
+)
+friends
+friends$height          # height 열만 꺼내기
+mean(friends$height)    # 평균 키
+table(friends$hand)     # 범주별 개수 세기</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div>
+      <div class="cell pr" data-k="b5q"><p class="lab"><span class="tag t2">연습</span>표에서 꺼내기</p><p class="q">위 예시 칸을 먼저 실행한 뒤, <code>friends</code>에서 ① 이름(<code>name</code>) 열만 꺼내 보고 ② 가장 큰 키를 구해 보세요. 최댓값은 <code>max()</code>예요.</p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드" placeholder="여기에 직접 코드를 써 보세요"></textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="sa" aria-expanded="false">정답 보기</button><button class="rs">지우기</button><button class="cp">복사</button></div><div class="ans" hidden><div class="ah"><span>정답 예시</span><button class="ins">편집창에 넣기</button></div><pre>friends$name
+max(friends$height)</pre></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div>
+    </div>
+    <p class="hint" style="margin-top:14px">해보기: <code>scores</code>에 내 점수를 하나 더 넣고(<code>c(78, 92, 65, 88, 95, 100)</code>) 평균이 어떻게 바뀌는지 보세요. 같은 코드는 나중에 RStudio에서도 그대로 돌아가요.</p>
+  </div>
+</section>
+
+<!-- ============ 자료의 종류 ============ -->
+<style>
+.tree{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.tree>div{border-radius:14px;padding:14px 16px}
+.tree .qn{background:color-mix(in srgb,var(--b) 12%,var(--bg))}
+.tree .ql{background:color-mix(in srgb,var(--a) 16%,var(--bg))}
+.tree h4{margin:0 0 8px;font-size:18px}
+.tree ul{margin:0;padding-left:1.1em}
+.tree li{margin:4px 0}
+@media(max-width:600px){.tree{grid-template-columns:minmax(0,1fr)}}
+.quiz{display:grid;gap:10px;margin-top:8px}
+.qi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;background:var(--panel);border-radius:12px;padding:12px 14px}
+@media(max-width:760px){.qi{grid-template-columns:minmax(0,1fr)}}
+.qi .nm b{display:block}.qi .nm span{font-size:14px;color:var(--mute)}
+.qi .opts{display:flex;flex-wrap:wrap;gap:6px}
+.qi .opts button{min-height:44px;padding:4px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);font-size:14px}
+.qi .opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--bg))}
+.qi .opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--bg))}
+.qi .fb{grid-column:1/-1;font-size:14px;margin:0}
+.qi .fb.r{color:var(--ok)}.qi .fb.w{color:var(--bad)}
+#qscore{font-weight:700}
+</style>
+<section id="types" class="band">
+  <div class="in">
+    <h2>자료의 종류</h2>
+    <p>데이터를 보면 먼저 "이건 어떤 종류의 변수지?"를 물어야 해요. 자료의 종류에 따라 쓰는 요약과 그래프가 달라지기 때문이에요.</p>
+    <div class="tree">
+      <div class="qn"><h4>양적 변수: 숫자 크기에 의미가 있음</h4><ul><li><b>연속형</b>: 어떤 값이든 가능 (키, 반응시간)</li><li><b>이산형</b>: 셀 수 있는 값 (형제 수, 부정출발 횟수)</li><li>요약: 평균, 중앙값, 표준편차 · 그래프: 히스토그램, 상자그림</li></ul></div>
+      <div class="ql"><h4>질적(범주형) 변수: 종류를 나타냄</h4><ul><li><b>명목형</b>: 순서 없음 (혈액형, 사용한 손)</li><li><b>순서형</b>: 순서 있음 (만족도, 학점)</li><li>요약: 개수, 비율 · 그래프: 막대그래프</li></ul></div>
+    </div>
+    <h3>퀴즈: 이 변수는 무엇일까요? <span class="hint" style="font-weight:400">맞힌 개수 <span id="qscore">0</span> / 9</span></h3>
+    <div class="quiz" id="quiz"></div>
+  </div>
+</section>
+
+<!-- ============ 반응속도 실험 ============ -->
+<style>
+.game{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(16px,2.5vw,28px);align-items:start;margin-top:18px}
+@media(max-width:860px){.game{grid-template-columns:minmax(0,1fr)}}
+#pad{position:relative;height:clamp(280px,48vh,420px);border-radius:18px;display:grid;place-items:center;text-align:center;color:#fff;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer;background:#3a3f4b;transition:background .06s;padding:20px;outline:none}
+#pad[data-s=wait]{background:var(--wait)}#pad[data-s=go]{background:var(--go)}#pad[data-s=early]{background:#7a4a14}#pad[data-s=result]{background:#2b2f3a}
+#pad .big{font-size:clamp(40px,8vw,80px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+#pad .msg{font-size:clamp(17px,2vw,20px);margin-top:12px;opacity:.95}
+#pad .sub{font-size:14px;opacity:.75;margin-top:8px}
+#pad .tag{position:absolute;top:14px;left:16px;font-size:14px;background:rgba(255,255,255,.16);border-radius:999px;padding:4px 12px}
+.side h4{font-size:14px;color:var(--mute);font-weight:600;margin:0 0 8px}
+.side section{margin-bottom:16px}
+.seg i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cnt div{background:var(--bg);border-radius:10px;padding:8px 12px}
+.cnt .k{font-size:13px;color:var(--mute)}
+.cnt .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+.cnt .v small{font-size:14px;color:var(--mute);font-weight:400}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.bar span{display:block;height:100%;width:0;transition:width .2s}
+#strip{width:100%;height:140px;display:block;background:var(--bg);border-radius:12px}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tools button{min-height:44px;padding:6px 12px;border-radius:9px;border:0;background:var(--bg);font-size:14px}
+#mmsvg{width:100%;height:190px;display:block;touch-action:none}
+.defl{margin:8px 0 14px;padding-left:20px;line-height:1.8}
+.defl li{margin:2px 0}
+</style>
+<section id="game" class="band alt">
+  <div class="in">
+    <h2>반응속도 실험</h2>
+    <p>빨간 화면에서 기다리다가 <strong>초록색</strong>이 되는 순간 누르세요. 잘 쓰는 손으로 10번, 반대 손으로 10번 하면 돼요. 기록은 바로 R 데이터 <code>rt</code>가 되어 아래 실습에서 쓰여요.</p>
+    <div class="game">
+      <div id="pad" tabindex="0" role="button" aria-live="polite" data-s="idle">
+        <span class="tag" id="padTag">잘 쓰는 손</span>
+        <div><div class="big" id="padBig">시작</div><div class="msg" id="padMsg">누르면 시작해요. 빨간 화면에서는 기다리고, 초록색이 되면 바로 누르세요.</div><div class="sub">마우스 클릭, 화면 터치, 스페이스바 모두 됩니다</div></div>
+      </div>
+      <div class="side">
+        <section><h4>지금 쓰는 손</h4><div class="seg" id="hands"><button data-h="잘 쓰는 손" aria-pressed="true"><i style="background:var(--a)"></i>잘 쓰는 손</button><button data-h="반대 손" aria-pressed="false"><i style="background:var(--b)"></i>반대 손</button></div></section>
+        <section class="cnt">
+          <div><div class="k">잘 쓰는 손</div><div class="v" id="cA">0<small> / 10</small></div><div class="bar"><span id="bA" style="background:var(--a)"></span></div></div>
+          <div><div class="k">반대 손</div><div class="v" id="cB">0<small> / 10</small></div><div class="bar"><span id="bB" style="background:var(--b)"></span></div></div>
+          <div><div class="k">가장 빠른 기록</div><div class="v" id="best">–</div></div>
+          <div><div class="k">부정출발</div><div class="v" id="fs">0</div></div>
+        </section>
+        <section><h4>내 기록 (점 하나 = 한 번, 세로선 = 중앙값)</h4><svg id="strip" role="img" aria-label="손별 반응시간 점그림"></svg>
+          <div class="tools"><button id="undo">마지막 기록 지우기</button><button id="clear">전체 지우기</button><button id="copy">CSV 복사</button><button id="demo">예시 데이터 채우기</button></div>
+          <p class="hint" style="margin-top:6px">예시 데이터는 수업 시연용 가짜 기록이에요. 3초 넘게 반응이 없으면 기록하지 않아요. 기록은 이 브라우저에만 저장돼요.</p></section>
+      </div>
+    </div>
+
+    <h3>요약통계량: 데이터를 숫자 몇 개로</h3>
+    <p><strong>요약통계량</strong>은 데이터 전체를 숫자 몇 개로 줄여 나타낸 값이에요. 값들의 가운데가 어디쯤인지는 평균과 중앙값으로, 얼마나 퍼져 있는지는 표준편차로 나타내요.</p>
+    <ul class="defl">
+      <li><strong>평균</strong> x̄ = (x₁ + x₂ + … + xₙ) / n · 모든 값을 더해 개수로 나눈 값</li>
+      <li><strong>중앙값</strong> · 크기순으로 줄 세웠을 때 한가운데 값 (개수가 짝수면 가운데 두 값의 평균)</li>
+      <li><strong>표준편차</strong> · 값들이 평균에서 평균적으로 얼마나 떨어져 있는지</li>
+    </ul>
+    <p>이 요약통계량들은 값을 더하고, 크기순으로 줄 세우고, 평균과의 차이를 재야 하니까 <strong>양적(수치형) 자료</strong>에만 쓸 수 있어요. 혈액형이나 사용한 손 같은 질적(범주형) 자료는 평균을 낼 수 없어서, 범주별 <strong>개수와 비율</strong>로 요약해요. 앞에서 본 자료의 종류가 여기서 쓰여요.</p>
+    <p>열은 <code>trial</code>(순서), <code>hand</code>(손), <code>ms</code>(반응시간, 1/1000초)예요. 게임을 더 하고 다시 실행하면 새 기록이 반영돼요. <span class="hint" id="rtinfo">지금 rt: 기록 0개</span></p>
+    <div class="cells">
+      <div class="cell ex" data-k="s1"><p class="lab"><span class="tag">예시</span>숫자로 요약 <span>· mean, median, sd, summary</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드">head(rt)        # 앞의 6줄 보기
+nrow(rt)        # 기록이 모두 몇 개?
+ms &lt;- rt$ms     # 반응시간 열만 꺼내기
+mean(ms)        # 평균
+summary(ms)     # 최솟값, 사분위수, 중앙값, 평균, 최댓값</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">게임을 하고 실행하세요.</p></div></div>
+      <div class="cell pr" data-k="s1q"><p class="lab"><span class="tag t2">연습</span>내 기록 요약</p><p class="q">반응시간 <code>ms</code>의 ① 중앙값(<code>median</code>) ② 표준편차(<code>sd</code>) ③ 가장 빠른 기록(<code>min</code>)을 구해 보세요.</p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드" placeholder="여기에 직접 코드를 써 보세요"></textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="sa" aria-expanded="false">정답 보기</button><button class="rs">지우기</button><button class="cp">복사</button></div><div class="ans" hidden><div class="ah"><span>정답 예시</span><button class="ins">편집창에 넣기</button></div><pre>ms &lt;- rt$ms
+median(ms)
+sd(ms)
+min(ms)</pre></div></div><div class="out"><p class="empty">게임을 하고 실행하세요.</p></div></div>
+          </div>
+
+    <h3>평균과 중앙값: 늦게 누른 한 번에 누가 더 흔들릴까?</h3>
+    <div class="two">
+      <div>
+        <p>방금 구한 평균과 중앙값은 이상치에 얼마나 민감할까요? 오른쪽 점을 좌우로 끌어 보세요. 특히 점 하나를 아주 오른쪽(늦은 기록)으로 끌면, <span style="color:var(--m);font-weight:700">평균</span>은 따라가지만 <span style="color:var(--b);font-weight:700">중앙값</span>은 거의 움직이지 않아요. 중앙값은 <strong>이상치에 강하다</strong>고 말해요.</p>
+      </div>
+      <div class="card">
+        <svg id="mmsvg" role="img" aria-label="점을 끌어 평균과 중앙값 비교"></svg>
+        <div class="kv"><div><div class="k" style="color:var(--m)">평균</div><div class="v" id="mmMean">–</div></div><div><div class="k" style="color:var(--b)">중앙값</div><div class="v" id="mmMed">–</div></div><div><div class="k">표준편차</div><div class="v" id="mmSd">–</div></div></div>
+        <div class="seg" style="margin-top:12px"><button class="btn" id="mmOut">아주 늦은 기록(900ms) 추가</button><button class="btn" id="mmReset">처음으로</button></div>
+      </div>
+    </div>
+
+    <div class="cells">
+      <div class="cell ex" data-k="s2"><p class="lab"><span class="tag">예시</span>가장 늦은 기록 하나를 빼면? <span>· 위 데모를 내 데이터로 확인</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드">ms &lt;- rt$ms
+max(ms)                  # 가장 늦은 기록
+ms2 &lt;- ms[ms &lt; max(ms)]  # 가장 늦은 기록보다 작은 값만 = 그 기록을 뺀 나머지
+mean(ms)                 # 원래 평균
+mean(ms2)                # 뺀 뒤 평균</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">게임을 하고 실행하세요.</p></div></div>
+      <div class="cell pr" data-k="s2q"><p class="lab"><span class="tag t2">연습</span>중앙값은?</p><p class="q">같은 방법으로 가장 늦은 기록을 뺐을 때 <b>중앙값</b>이 얼마나 바뀌는지 비교해 보세요. 평균과 중앙값 중 어느 쪽이 덜 흔들리나요?</p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드" placeholder="여기에 직접 코드를 써 보세요"></textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="sa" aria-expanded="false">정답 보기</button><button class="rs">지우기</button><button class="cp">복사</button></div><div class="ans" hidden><div class="ah"><span>정답 예시</span><button class="ins">편집창에 넣기</button></div><pre>ms &lt;- rt$ms
+ms2 &lt;- ms[ms &lt; max(ms)]
+median(ms)
+median(ms2)</pre></div></div><div class="out"><p class="empty">게임을 하고 실행하세요.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 그래프 ============ -->
+<style>
+.demo svg{width:100%;display:block;touch-action:none}
+#hsvg{height:230px}#bsvg{height:250px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:10px}
+.ctrl .slider{margin:0;flex:1;min-width:220px}
+.big-r{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.pb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pb svg{width:100%;height:auto;display:block}
+.pb figure{margin:0;background:var(--bg);border-radius:12px;padding:10px}
+.pb figcaption{font-size:14px;color:var(--mute);text-align:center}
+.bxl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+@media(max-width:600px){.bxl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bxl div{background:var(--bg);border-radius:10px;padding:8px 12px;font-size:14px}
+.bxl b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+</style>
+<section id="graphs" class="band">
+  <div class="in">
+    <h2>그래프로 읽기: 숫자 몇 개보다 그림 한 장</h2>
+    <p>요약 숫자는 편리하지만 분포의 모양을 숨겨요. 변수 종류에 맞는 그래프를 그려 보면 숫자로는 안 보이던 것이 보여요.</p>
+    <p>여기서부터는 <strong>K-pop 노래 300곡</strong> 데이터 <code>songs</code>를 써요. R 칸에 미리 들어 있어서 바로 쓸 수 있어요. 열은 <code>genre</code>(장르), <code>bpm</code>(빠르기, 1분당 박자 수), <code>sec</code>(곡 길이, 초), <code>streams</code>(스트리밍 수, 만 회)예요.</p>
+
+    <h3>히스토그램: 구간을 나눠 개수를 막대로</h3>
+    <div class="two">
+      <div>
+        <p>연속형 변수를 일정한 구간으로 나누고, 각 구간에 들어간 개수를 막대 높이로 그려요. <strong>구간 수를 바꾸면 모양이 달라 보여요.</strong> 너무 적으면 뭉개지고, 너무 많으면 들쭉날쭉해요.</p>
+        <p>노래의 빠르기(BPM)를 구간 3개로 나누면 별 특징 없이 넓게 퍼진 모양처럼 보이지만, 구간을 늘리면 <strong>봉우리가 두 개</strong>라는 게 드러나요. 70 BPM 근처의 느린 곡(발라드 등)과 125 BPM 근처의 빠른 곡(댄스 등), 두 무리가 섞여 있다는 뜻이에요.</p>
+      </div>
+      <div class="card demo">
+        <div class="ctrl"><div class="seg" id="hsrc"><button data-s="faith" aria-pressed="true">노래 빠르기</button><button data-s="rt" aria-pressed="false">내 반응시간</button></div>
+        <div class="slider"><label for="hb">구간 수</label><input type="range" id="hb" min="3" max="40" value="3"><output id="hbv">3</output></div></div>
+        <svg id="hsvg" role="img" aria-label="히스토그램"></svg>
+      </div>
+    </div>
+    <div class="cells">
+      <div class="cell ex" data-k="g1"><p class="lab"><span class="tag">예시</span>R로 히스토그램 <span>· breaks로 구간 수를 정해요</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드">head(songs)   # 앞의 6곡 보기
+# breaks: 구간 수 / main: 제목 / xlab, ylab: 가로축, 세로축 이름
+hist(songs$bpm, breaks = 20,
+     main = "노래 빠르기", xlab = "빠르기 (BPM)", ylab = "곡 수")</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">실행하면 그림이 여기에 나와요.</p></div></div>
+      <div class="cell pr" data-k="g1q"><p class="lab"><span class="tag t2">연습</span>곡 길이 히스토그램</p><p class="q">이번에는 곡 길이(<code>songs$sec</code>, 초)로 히스토그램을 그려 보세요. 빠르기와 달리 봉우리가 몇 개인가요? <code>breaks</code>를 5, 10, 40으로 바꿔 보며 모양이 어떻게 달라지는지도 보세요.</p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드" placeholder="여기에 직접 코드를 써 보세요"></textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="sa" aria-expanded="false">정답 보기</button><button class="rs">지우기</button><button class="cp">복사</button></div><div class="ans" hidden><div class="ah"><span>정답 예시</span><button class="ins">편집창에 넣기</button></div><pre>hist(songs$sec, breaks = 20,
+     main = "곡 길이", xlab = "길이 (초)", ylab = "곡 수")</pre></div></div><div class="out"><p class="empty">실행하면 그림이 여기에 나와요.</p></div></div>
+    </div>
+
+    <h3>상자그림: 다섯 개의 숫자로 그린 분포</h3>
+    <div class="two">
+      <div>
+        <p>상자의 왼쪽 끝은 <strong>Q1</strong>(아래에서 25%), 가운데 선은 <strong>중앙값</strong>, 오른쪽 끝은 <strong>Q3</strong>(아래에서 75%)예요. 그래서 상자 안에 <strong>가운데 50%</strong>의 데이터가 들어 있어요. 상자 길이를 <strong>IQR</strong>(사분위 범위)이라고 해요.</p>
+        <p>수염은 상자에서 IQR의 1.5배 안에 있는 가장 먼 값까지 뻗고, 그보다 더 멀리 떨어진 값은 점으로 따로 찍어 <strong>이상치</strong>로 표시해요. 여러 그룹을 나란히 비교할 때 특히 편해요.</p>
+      </div>
+      <div class="card demo">
+        <div class="ctrl"><div class="seg" id="bsrc"><button data-s="rt" aria-pressed="true">내 반응시간</button><button data-s="faith" aria-pressed="false">노래 빠르기</button></div></div>
+        <svg id="bsvg" role="img" aria-label="상자그림 해부도"></svg>
+        <div class="bxl" id="bxl"></div>
+      </div>
+    </div>
+    <div class="cells">
+      <div class="cell ex" data-k="g2"><p class="lab"><span class="tag">예시</span>R로 상자그림 <span>· 전체, 그리고 손별로</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드">boxplot(rt$ms, main = "내 반응시간", ylab = "반응시간 (ms)")
+boxplot(ms ~ hand, data = rt,   # 손별로 나눠서 나란히 그리기
+        main = "손별 반응시간", xlab = "손", ylab = "반응시간 (ms)")</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">게임을 하고 실행하세요.</p></div></div>
+      <div class="cell pr" data-k="g2q"><p class="lab"><span class="tag t2">연습</span>빠르기 상자그림</p><p class="q">노래 빠르기(<code>songs$bpm</code>)의 상자그림을 그리고, <code>summary()</code>로 사분위수를 확인해 보세요. 히스토그램에서 보이던 두 봉우리가 상자그림에서도 보이나요?</p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드" placeholder="여기에 직접 코드를 써 보세요"></textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="sa" aria-expanded="false">정답 보기</button><button class="rs">지우기</button><button class="cp">복사</button></div><div class="ans" hidden><div class="ah"><span>정답 예시</span><button class="ins">편집창에 넣기</button></div><pre>boxplot(songs$bpm, main = "노래 빠르기", ylab = "빠르기 (BPM)")
+summary(songs$bpm)</pre></div></div><div class="out"><p class="empty">게임을 하고 실행하세요.</p></div></div>
+    </div>
+
+    <h3>막대그래프와 선그래프: 범주는 막대로, 시간은 선으로</h3>
+    <div class="two">
+      <div>
+        <p><strong>범주형</strong> 변수는 범주별 개수를 막대로 그려요. 원그래프도 자주 보이지만, 사람 눈은 각도보다 <strong>길이</strong>를 훨씬 정확하게 비교해요. 오른쪽 두 그림은 같은 데이터예요. 어느 조각이 가장 큰지 원그래프에서 바로 보이나요?</p>
+        <p>시간에 따라 변하는 값은 <strong>선그래프</strong>로 그려 흐름을 봐요.</p>
+      </div>
+      <div class="pb"><figure><svg id="pie" viewBox="0 0 220 220" role="img" aria-label="원그래프"></svg><figcaption>원그래프</figcaption></figure><figure><svg id="barc" viewBox="0 0 240 220" role="img" aria-label="같은 데이터의 막대그래프"></svg><figcaption>막대그래프</figcaption></figure></div>
+    </div>
+    <div class="cells">
+      <div class="cell ex" data-k="g4"><p class="lab"><span class="tag">예시</span>R로 막대그래프 <span>· table()로 세고 barplot()으로 그리기</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드"># 우리 반 10명의 혈액형 (질적 자료)
+blood &lt;- c("A", "O", "B", "A", "AB", "O", "A", "B", "O", "A")
+table(blood)            # 혈액형별 인원
+barplot(table(blood), main = "혈액형별 인원", xlab = "혈액형", ylab = "인원")</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">실행하면 그림이 여기에 나와요.</p></div></div>
+      <div class="cell pr" data-k="g4q"><p class="lab"><span class="tag t2">연습</span>장르별 곡 수</p><p class="q"><code>songs</code>에서 장르(<code>genre</code>)별로 곡이 몇 개인지 세고 막대그래프로 그려 보세요.</p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드" placeholder="여기에 직접 코드를 써 보세요"></textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="sa" aria-expanded="false">정답 보기</button><button class="rs">지우기</button><button class="cp">복사</button></div><div class="ans" hidden><div class="ah"><span>정답 예시</span><button class="ins">편집창에 넣기</button></div><pre>table(songs$genre)
+barplot(table(songs$genre), main = "장르별 곡 수", xlab = "장르", ylab = "곡 수")</pre></div></div><div class="out"><p class="empty">실행하면 그림이 여기에 나와요.</p></div></div>
+      <div class="cell ex" data-k="g5"><p class="lab"><span class="tag">예시</span>R로 선그래프 <span>· 어느 노래의 발매 후 52주</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드"># chart: 어느 노래의 발매 후 52주 기록
+plot(chart$streams, type = "l",   # "l" = 선(line)
+     main = "주간 스트리밍 수", xlab = "발매 후 주", ylab = "스트리밍 (만 회)")
+# 잊혀 가던 노래가 갑자기 다시 뜨는 '역주행'! 몇 주차부터일까요?</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">실행하면 그림이 여기에 나와요.</p></div></div>
+      <div class="cell pr" data-k="g5q"><p class="lab"><span class="tag t2">연습</span>순위 그래프</p><p class="q">① 예시에서 <code>type</code>을 <code>"p"</code>(점), <code>"b"</code>(점과 선)로 바꿔 보세요. ② 같은 노래의 주간 순위(<code>chart$rank</code>)를 선그래프로 그려 보세요. 순위는 숫자가 작을수록 높아요. 그래프가 어떻게 보이나요?</p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드" placeholder="여기에 직접 코드를 써 보세요"></textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="sa" aria-expanded="false">정답 보기</button><button class="rs">지우기</button><button class="cp">복사</button></div><div class="ans" hidden><div class="ah"><span>정답 예시</span><button class="ins">편집창에 넣기</button></div><pre>plot(chart$rank, type = "l",
+     main = "주간 순위", xlab = "발매 후 주", ylab = "순위")</pre></div></div><div class="out"><p class="empty">실행하면 그림이 여기에 나와요.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 정리와 과제 ============ -->
+<style>
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 28px}
+@media(max-width:860px){.sum{grid-template-columns:minmax(0,1fr)}}
+.sum div{background:var(--bg);border-radius:14px;padding:16px}
+.sum b{display:block;font-size:18px;margin-bottom:6px}
+.hw{display:grid;gap:10px}
+details{background:var(--bg);border-radius:12px;padding:0 16px}
+summary{cursor:pointer;min-height:56px;display:flex;align-items:center;font-weight:600;padding:12px 0;list-style:none;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--a);color:#1b1400;display:grid;place-items:center;font-weight:700}
+details>div{padding:0 0 14px 42px}
+details pre{background:var(--panel);border-radius:8px;padding:10px 12px;font-size:14px;margin:6px 0 0}
+footer{font-size:14px;color:var(--mute)}
+</style>
+<section id="wrap" class="band alt">
+  <div class="in">
+    <h2>오늘의 정리</h2>
+    <div class="sum">
+      <div><b>먼저 변수 종류를 본다</b>양적(연속·이산)이면 평균·중앙값·표준편차와 히스토그램·상자그림, 질적(명목·순서)이면 개수·비율과 막대그래프.</div>
+      <div><b>평균과 중앙값은 다르게 반응한다</b>이상치나 한쪽으로 긴 꼬리가 있으면 평균이 끌려가요. 그럴 땐 중앙값이 대표값으로 더 믿을 만해요.</div>
+      <div><b>숫자 전에 그림을 본다</b>구간 수에 따라 히스토그램 모양이 달라지고, 상자그림은 봉우리가 몇 개인지 보여 주지 못해요. 그림마다 보여 주는 것이 달라요.</div>
+    </div>
+    <h2 style="font-size:clamp(22px,2.6vw,28px)">과제</h2>
+    <div class="hw">
+      <details><summary><span class="n">1</span>반대 손 기록만 골라 평균, 중앙값, 표준편차를 구하고 잘 쓰는 손과 비교하세요.</summary><div><p class="hint">힌트: 조건에 맞는 행만 고르는 방법</p><pre>left &lt;- rt$ms[rt$hand == "반대 손"]
+mean(left)</pre></div></details>
+      <details><summary><span class="n">2</span>songs$streams(스트리밍 수)의 히스토그램을 그리고 평균과 중앙값을 비교하세요. 왜 평균이 중앙값보다 훨씬 클까요?</summary><div><p class="hint">힌트: 몇몇 "대박" 곡이 평균을 끌어올려요. 반응속도에서 늦게 누른 한 번이 평균을 끌어당긴 것과 같은 원리예요.</p><pre>hist(songs$streams)
+mean(songs$streams)
+median(songs$streams)</pre></div></details>
+      <details><summary><span class="n">3</span>손별 반응시간을 나란히 그렸던 것처럼, 장르별 빠르기(BPM)를 상자그림으로 나란히 그려 보세요. 히스토그램의 두 봉우리는 어느 장르들에서 왔을까요?</summary><div><p class="hint">힌트: 상자그림 예시의 두 번째 줄에서 데이터와 변수 이름만 바꾸면 돼요.</p><pre>boxplot(bpm ~ genre, data = songs)</pre></div></details>
+    </div>
+  </div>
+</section>
+<footer class="band"><div class="in"><p>R은 webR(웹 브라우저용 R)로 실행되며, 처음 열 때 약 22MB를 한 번 내려받습니다. 반응속도 기록에는 화면과 기기의 지연(보통 수십 ms)이 들어가므로 같은 기기끼리 비교하세요.</p></div></footer>
+<div id="rpill" role="status"><i></i><span id="rmsg">R 준비 중…</span></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const SONG={"genre":["댄스","댄스","힙합","댄스","발라드","R&B","댄스","댄스","발라드","댄스","밴드","댄스","발라드","댄스","발라드","댄스","댄스","R&B","발라드","댄스","댄스","발라드","댄스","발라드","댄스","댄스","발라드","R&B","발라드","R&B","댄스","댄스","발라드","댄스","발라드","댄스","발라드","R&B","발라드","발라드","발라드","댄스","힙합","댄스","R&B","댄스","발라드","발라드","댄스","발라드","밴드","댄스","발라드","댄스","댄스","발라드","R&B","댄스","댄스","발라드","댄스","R&B","댄스","댄스","발라드","발라드","발라드","댄스","발라드","발라드","발라드","댄스","발라드","발라드","힙합","발라드","발라드","발라드","댄스","R&B","발라드","댄스","힙합","댄스","힙합","댄스","힙합","발라드","R&B","힙합","발라드","발라드","힙합","발라드","힙합","발라드","댄스","댄스","발라드","발라드","발라드","힙합","R&B","밴드","발라드","댄스","밴드","R&B","R&B","발라드","R&B","댄스","R&B","댄스","힙합","힙합","밴드","댄스","힙합","댄스","밴드","댄스","R&B","댄스","발라드","댄스","R&B","밴드","댄스","밴드","댄스","힙합","댄스","힙합","댄스","댄스","댄스","댄스","힙합","발라드","밴드","밴드","발라드","발라드","힙합","발라드","밴드","발라드","댄스","밴드","힙합","밴드","댄스","발라드","댄스","댄스","발라드","댄스","댄스","발라드","힙합","R&B","R&B","힙합","R&B","R&B","R&B","힙합","밴드","힙합","R&B","R&B","힙합","발라드","발라드","댄스","밴드","댄스","댄스","댄스","댄스","댄스","밴드","댄스","발라드","힙합","발라드","힙합","댄스","댄스","힙합","댄스","발라드","R&B","발라드","R&B","발라드","힙합","R&B","힙합","댄스","댄스","댄스","힙합","발라드","R&B","댄스","댄스","댄스","발라드","댄스","R&B","댄스","힙합","R&B","댄스","힙합","댄스","R&B","댄스","발라드","댄스","발라드","댄스","힙합","힙합","발라드","밴드","댄스","힙합","힙합","댄스","힙합","발라드","밴드","밴드","댄스","발라드","밴드","댄스","댄스","댄스","댄스","댄스","R&B","발라드","댄스","댄스","댄스","발라드","밴드","댄스","발라드","댄스","발라드","R&B","힙합","발라드","댄스","발라드","밴드","밴드","댄스","밴드","밴드","발라드","발라드","발라드","발라드","댄스","밴드","힙합","R&B","댄스","R&B","발라드","댄스","댄스","댄스","발라드","댄스","힙합","밴드","밴드","발라드","밴드","힙합","댄스","R&B","댄스","댄스","발라드","R&B","R&B","댄스","밴드","R&B","댄스","댄스","R&B"],"bpm":[121,133,101,125,67,86,119,131,68,119,140,121,70,121,57,129,143,100,66,140,118,71,130,65,118,119,66,80,64,80,121,133,67,129,67,121,74,91,64,67,73,128,107,133,91,131,77,77,125,71,128,136,63,123,124,60,77,124,121,73,114,85,134,130,65,65,71,121,65,64,85,122,62,79,100,65,68,64,134,80,83,119,89,127,97,138,105,68,91,112,72,79,98,76,102,71,129,123,62,71,66,106,94,135,69,119,140,88,82,71,86,116,71,135,93,103,129,125,106,121,134,110,82,119,73,135,98,141,130,127,122,107,130,96,110,108,129,132,87,64,131,143,68,74,85,75,144,61,127,145,94,133,126,58,124,122,69,122,121,56,103,71,81,91,87,90,95,96,132,107,96,93,98,67,68,123,140,118,116,122,119,116,147,126,76,91,67,96,129,132,111,113,67,91,68,86,61,96,83,102,114,128,129,76,80,72,141,123,133,69,138,89,117,85,82,126,76,137,79,127,67,131,84,117,102,108,77,133,128,113,95,122,103,78,140,133,134,71,136,129,113,121,123,127,77,62,124,128,118,62,132,111,61,124,65,79,103,69,119,74,148,139,121,152,139,63,75,69,69,114,125,104,77,120,68,69,130,114,128,64,122,108,132,124,71,137,105,120,85,138,122,77,81,81,130,136,97,114,123,79],"sec":[186,258,221,210,220,207,203,207,267,249,244,230,212,199,191,205,220,231,227,164,191,249,237,286,222,193,216,187,217,188,195,203,224,191,278,260,233,237,243,253,251,217,225,252,167,201,234,257,228,232,241,188,252,147,245,232,215,196,213,238,187,203,217,193,231,241,251,207,222,280,214,228,238,228,241,217,218,196,185,238,185,201,210,230,219,214,188,259,220,223,243,252,215,223,152,241,198,171,176,218,243,259,188,205,238,207,253,198,221,249,232,208,213,185,230,167,236,174,182,189,177,233,169,205,241,219,220,231,185,251,205,221,193,152,206,197,161,207,215,251,206,154,277,250,238,258,191,277,209,174,205,206,227,224,217,183,244,220,208,240,217,202,186,203,235,184,198,204,208,213,167,232,214,213,224,202,210,167,183,252,191,246,184,217,210,186,216,165,187,249,191,211,203,185,249,193,203,177,200,218,204,222,221,187,232,183,195,190,215,261,227,223,178,185,213,230,213,228,213,244,236,174,250,215,251,163,226,239,192,224,192,242,218,243,180,181,237,197,195,217,188,197,177,218,201,208,185,155,213,238,181,188,268,188,252,178,234,219,182,232,183,215,212,197,197,245,225,205,232,194,185,140,193,199,213,244,175,184,180,222,210,209,215,189,230,181,189,241,231,173,209,250,169,184,233,172,195,204,222,179],"streams":[40.5,331.2,21.1,102.4,1.0,2.9,92.3,6.1,27.3,35.6,10.0,10.2,53.7,7.6,68.1,50.0,18.1,67.2,15.9,5.7,12.7,14.7,5.3,24.1,69.8,24.0,29.0,27.7,12.2,1.3,40.3,22.1,5.5,52.6,21.4,8.5,38.7,56.9,59.4,17.2,7.1,171.7,142.4,20.1,2.1,52.0,46.1,48.2,14.4,678.9,41.5,14.0,4.2,13.5,14.5,59.5,57.7,11.3,153.0,170.1,18.5,100.2,376.2,18.5,18.3,67.9,110.3,60.5,24.5,15.5,22.7,9.5,1.0,86.1,19.3,19.5,65.1,88.9,11.3,19.4,20.1,9.1,50.7,25.0,11.6,15.1,14.2,4.4,5.5,23.1,124.8,39.7,44.2,4.6,12.4,15.1,36.5,31.5,22.5,24.0,63.2,198.6,3.4,64.8,3.8,8.4,16.9,8.6,42.4,63.6,42.4,38.0,14.5,60.4,2.9,92.9,30.5,38.0,24.5,3.1,13.3,47.0,64.3,4.7,9.6,85.3,6.4,2.3,2.2,30.4,37.0,9.5,22.7,40.5,6.1,78.6,75.8,64.8,31.2,34.8,8.7,92.9,34.1,88.3,35.6,13.9,44.1,60.2,36.5,35.4,56.2,2.2,190.7,80.4,21.2,14.3,104.7,194.5,8.9,34.6,8.3,6.1,13.5,32.1,37.3,27.8,19.1,23.8,418.0,95.0,6.8,9.1,35.3,25.8,14.8,47.2,39.6,33.7,33.5,133.3,19.4,15.6,11.2,7.8,26.1,2.3,80.8,13.7,28.3,135.9,28.7,12.3,3.0,229.2,53.6,57.2,123.2,8.1,69.6,11.4,35.5,1.7,44.1,1.2,120.6,20.2,40.3,100.3,10.4,19.0,20.2,34.7,13.3,29.2,64.2,44.4,21.7,7.9,75.8,92.3,8.4,31.7,21.5,6.7,32.3,3.5,134.6,2.1,73.2,14.3,58.1,34.3,21.3,2.6,21.4,11.2,32.8,25.7,18.9,9.2,0.9,87.8,12.0,49.3,145.6,66.5,53.1,23.6,20.9,39.3,14.0,52.8,31.6,35.3,29.7,165.7,105.9,131.6,6.5,21.4,20.9,76.7,13.5,8.8,10.1,12.2,67.1,8.0,289.1,23.9,3.1,10.5,2.9,18.2,37.2,15.9,11.0,17.8,399.0,64.9,18.8,19.1,15.4,30.2,12.7,27.3,9.8,83.5,59.4,12.6,63.5,16.6,15.6,15.5,95.1,14.4,58.2,5.8,3.5,15.5],"cs":[51,46,38,35,27,24,24,21,18,15,16,11,13,11,7,8,11,6,6,8,6,6,6,4,6,4,4,6,3,102,141,159,168,153,138,127,112,100,91,83,73,66,60,54,50,44,40,35,34,31,27,23],"rank":[6,11,12,19,25,33,30,37,44,51,54,63,61,61,84,77,66,86,87,75,82,90,84,96,84,98,96,85,100,1,1,1,1,1,1,1,1,1,5,4,3,6,6,8,6,9,15,17,16,26,27,34]};
+const FW=SONG.bpm;   /* 히스토그램·상자그림 데모용: 노래 300곡의 BPM */
+const SONGS_R=`songs <- data.frame(genre = factor(c(${SONG.genre.map(s=>JSON.stringify(s)).join(",")}), levels = c("발라드", "R&B", "힙합", "댄스", "밴드")), bpm = c(${SONG.bpm}), sec = c(${SONG.sec}), streams = c(${SONG.streams}))\nchart <- data.frame(week = 1:52, streams = c(${SONG.cs}), rank = c(${SONG.rank}))`;
+const probe=document.createElement('span');probe.style.display='none';document.body.appendChild(probe);
+const col=v=>{probe.style.color=`var(--${v})`;return getComputedStyle(probe).color};
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const med=a=>{if(!a.length)return NaN;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const sd=a=>{if(a.length<2)return NaN;const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1))};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(svg){const w=svg.clientWidth||320,h=svg.clientHeight||200;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);return[w,h]}
+function press(box,btn,attr){for(const b of box.querySelectorAll('button'))b.setAttribute('aria-pressed',b===btn)}
+
+/* ===== 무작위 응답 ===== */
+let rr=null,rrShow=false,rrTimer=[];
+function rrDraw(k){
+  const s=$('rrsvg');let h='';
+  for(let i=0;i<100;i++){const x=20+(i%10)*40,y=20+Math.floor(i/10)*40,r=rr&&i<k?rr[i]:null;
+    const fill=r?(r.ans?col('a'):col('line')):'none',stroke=r?'none':col('mute');
+    h+=`<circle cx="${x}" cy="${y}" r="14" fill="${fill}" stroke="${stroke}" stroke-opacity=".5" stroke-width="1.5"/>`;
+    if(rrShow&&rr&&rr[i].truth)h+=`<circle cx="${x}" cy="${y}" r="17.5" fill="none" stroke="${col('m')}" stroke-width="3"/>`}
+  s.innerHTML=h;
+}
+function rrStats(){
+  const p=+$('rrp').value;$('rrpv').textContent=p+'%';$('rrTrue').textContent=p+'%';
+  if(!rr){$('rrY').textContent='–';$('rrHat').textContent='–';return}
+  const y=rr.filter(r=>r.ans).length/100,hat=2*y-1;
+  $('rrY').textContent=Math.round(y*100)+'%';$('rrHat').textContent=(hat<0?'0% (계산 '+Math.round(hat*100)+'%)':Math.round(hat*100)+'%');
+}
+function rrAsk(){
+  rrTimer.forEach(clearTimeout);rrTimer=[];
+  const p=+$('rrp').value/100;
+  rr=Array.from({length:100},()=>{const truth=Math.random()<p,heads=Math.random()<.5;return{truth,ans:heads?truth:true}});
+  if(reduce){rrDraw(100);rrStats();return}
+  $('rrY').textContent='…';$('rrHat').textContent='…';
+  for(let k=0;k<=100;k+=4)rrTimer.push(setTimeout(()=>{rrDraw(k);if(k>=100)rrStats()},k*12));
+}
+$('rrAsk').addEventListener('click',rrAsk);
+$('rrp').addEventListener('input',()=>{rr=null;rrDraw(0);rrStats()});
+$('rrReveal').addEventListener('click',e=>{rrShow=!rrShow;e.currentTarget.textContent=rrShow?'표시 끄기':'누가 진짜인지 보기';$('rrRingLegend').hidden=!rrShow;rrDraw(100)});
+
+/* ===== 자료의 종류 퀴즈 ===== */
+const OPTS=['연속형','이산형','명목형','순서형'];
+const QZ=[
+ ['반응시간','예: 263 ms, 301 ms','연속형','측정 도구만 정밀하면 소수점 아래 어떤 값이든 나올 수 있어요.'],
+ ['사용한 손','잘 쓰는 손 / 반대 손','명목형','종류를 나눌 뿐, 어느 쪽이 "더 크다"는 순서가 없어요.'],
+ ['부정출발 횟수','0, 1, 2, …','이산형','셀 수 있는 정수 값만 나와요.'],
+ ['혈액형','A, B, O, AB','명목형','순서 없는 범주예요.'],
+ ['강의 만족도','매우 불만 ~ 매우 만족 (5단계)','순서형','범주지만 순서가 있어요. 숫자 1~5로 적어도 간격이 같다는 보장은 없어요.'],
+ ['키','예: 172.4 cm','연속형','어떤 값이든 가능한 측정값이에요.'],
+ ['학번','예: 2026-12345','명목형','숫자로 적혀 있지만 더하거나 평균 낼 의미가 없는 "이름표"예요.'],
+ ['학점','A+, A0, B+, …','순서형','순서가 있는 범주예요.'],
+ ['형제자매 수','0, 1, 2, 3, …','이산형','셀 수 있는 값이에요.']];
+let QA={};
+function quizRender(){
+  $('quiz').innerHTML=QZ.map((q,i)=>`<div class="qi"><div class="nm"><b>${q[0]}</b><span>${q[1]}</span></div><div class="opts" data-i="${i}">${OPTS.map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div><p class="fb" id="fb${i}" hidden></p></div>`).join('');
+  Object.entries(QA).forEach(([i,o])=>quizMark(+i,o));
+}
+function quizMark(i,o){
+  const box=$('quiz').querySelector(`.opts[data-i="${i}"]`),q=QZ[i],ok=o===q[2];
+  for(const b of box.querySelectorAll('button')){b.classList.remove('right','wrong');if(b.dataset.o===q[2])b.classList.add('right');else if(b.dataset.o===o)b.classList.add('wrong')}
+  const fb=$('fb'+i);fb.hidden=false;fb.className='fb '+(ok?'r':'w');fb.textContent=(ok?'정답! ':`정답은 ${q[2]}. `)+q[3];
+  $('qscore').textContent=Object.entries(QA).filter(([k,v])=>v===QZ[k][2]).length;
+}
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.parentElement.dataset.i;QA[i]=b.dataset.o;quizMark(i,b.dataset.o)});
+
+/* ===== 반응속도 게임 ===== */
+const HANDS=['잘 쓰는 손','반대 손'],GOAL=10,KEY='day1-rt-v1';
+let S={records:[],fs:{'잘 쓰는 손':0,'반대 손':0},hand:HANDS[0]};
+let state='idle',t0=0,timer=0;
+const pad=$('pad');
+function save(){try{localStorage.setItem(KEY,JSON.stringify({records:S.records,fs:S.fs}))}catch{}}
+function setPad(s,big,msg){state=s;pad.dataset.s=s;$('padBig').textContent=big;$('padMsg').textContent=msg}
+const count=h=>S.records.filter(r=>r.hand===h).length;
+function start(){clearTimeout(timer);setPad('wait','기다리세요…','초록색이 되면 바로 누르세요');
+  timer=setTimeout(()=>requestAnimationFrame(()=>{setPad('go','지금!','');t0=performance.now();timer=setTimeout(()=>{if(state==='go')setPad('result','놓쳤어요','3초가 지나 기록하지 않았어요. 다시 하려면 누르세요.')},3000)}),1200+Math.random()*2800)}
+function hit(){
+  if(state==='idle'||state==='result'||state==='early'){start();return}
+  if(state==='wait'){clearTimeout(timer);S.fs[S.hand]++;save();render();setPad('early','너무 빨라요!','초록색이 되기 전에 눌렀어요(부정출발). 다시 하려면 누르세요.');return}
+  if(state==='go'){const ms=Math.round(performance.now()-t0);clearTimeout(timer);
+    S.records.push({trial:count(S.hand)+1,hand:S.hand,ms});save();render();
+    const n=count(S.hand),left=GOAL-n;let msg=left>0?`${S.hand} ${n}번째 기록. ${left}번 남았어요. 누르면 다음.`:`${S.hand} ${GOAL}번 완료!`;
+    if(left===0&&S.hand===HANDS[0]&&count(HANDS[1])<GOAL){S.hand=HANDS[1];syncHands();msg+=' 이제 반대 손으로 바꿔서 누르세요.'}
+    else if(count(HANDS[0])>=GOAL&&count(HANDS[1])>=GOAL&&left<=0)msg+=' 두 손 모두 끝났어요. 아래 R로 분석해 보세요!';
+    setPad('result',ms+' ms',msg)}
+}
+pad.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();pad.focus({preventScroll:true});hit()});
+pad.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '||e.code==='Space'){e.preventDefault();if(!e.repeat)hit()}});
+addEventListener('keydown',e=>{if((e.key===' '||e.code==='Space')&&!/TEXTAREA|INPUT|BUTTON|SUMMARY/.test(e.target.tagName)&&e.target!==pad){const r=pad.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight){e.preventDefault();if(!e.repeat)hit()}}});
+function syncHands(){for(const b of $('hands').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.h===S.hand);$('padTag').textContent=S.hand}
+$('hands').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.hand=b.dataset.h;syncHands();if(state==='wait'||state==='go'){clearTimeout(timer);setPad('idle','시작','손을 바꿨어요. 누르면 시작해요.')}pad.focus({preventScroll:true})});
+$('undo').addEventListener('click',()=>{S.records.pop();save();render()});
+let armed=0;
+$('clear').addEventListener('click',e=>{const b=e.currentTarget;if(!armed){armed=1;b.textContent='한 번 더 누르면 전부 지워요';setTimeout(()=>{armed=0;b.textContent='전체 지우기'},2500);return}armed=0;b.textContent='전체 지우기';S.records=[];S.fs={'잘 쓰는 손':0,'반대 손':0};S.hand=HANDS[0];syncHands();save();render();setPad('idle','시작','기록을 모두 지웠어요. 누르면 시작해요.')});
+$('copy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText('trial,hand,ms\n'+S.records.map(r=>`${r.trial},${r.hand},${r.ms}`).join('\n'));b.textContent='복사됨'}catch{b.textContent='복사 안 됨'}setTimeout(()=>b.textContent='CSV 복사',1600)});
+$('demo').addEventListener('click',()=>{const g=(m,s)=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.round(m*Math.exp(s*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)))};
+  S.records=[];HANDS.forEach((h,k)=>{for(let i=1;i<=GOAL;i++){let ms=g(k?288:262,.14);if(Math.random()<.12)ms+=180+Math.round(Math.random()*220);S.records.push({trial:i,hand:h,ms})}});
+  S.fs={'잘 쓰는 손':1,'반대 손':2};save();render();setPad('idle','시작','예시 데이터를 채웠어요(가짜 기록). 직접 하려면 전체 지우기 후 누르세요.')});
+function render(){
+  const nA=count(HANDS[0]),nB=count(HANDS[1]);
+  $('cA').innerHTML=`${nA}<small> / ${GOAL}</small>`;$('cB').innerHTML=`${nB}<small> / ${GOAL}</small>`;
+  $('bA').style.width=Math.min(100,nA*10)+'%';$('bB').style.width=Math.min(100,nB*10)+'%';
+  const all=S.records.map(r=>r.ms);$('best').textContent=all.length?Math.min(...all)+' ms':'–';$('fs').textContent=S.fs[HANDS[0]]+S.fs[HANDS[1]];
+  $('rtinfo').textContent=`지금 rt: 기록 ${all.length}개`;
+  drawStrip();if(hsrc==='rt')drawHist();if(bsrc==='rt')drawBox();
+}
+function drawStrip(){
+  const svg=$('strip'),[W,H]=size(svg),all=S.records.map(r=>r.ms);
+  if(!all.length){svg.innerHTML=`<text x="${W/2}" y="${H/2+5}" text-anchor="middle" font-size="14" fill="${col('mute')}">아직 기록이 없어요</text>`;return}
+  let lo=Math.min(...all),hi=Math.max(...all);const p=Math.max(20,(hi-lo)*.08);lo=Math.max(0,Math.floor((lo-p)/50)*50);hi=Math.ceil((hi+p)/50)*50;
+  const L=86,R=14,X=v=>L+(v-lo)/(hi-lo)*(W-L-R),rows=[34,80],c=[col('a'),col('b')],ink=col('ink'),mu=col('mute');let s='';
+  HANDS.forEach((h,k)=>{const y=rows[k],v=S.records.filter(r=>r.hand===h).map(r=>r.ms);
+    s+=`<text x="10" y="${y+5}" font-size="13" fill="${ink}">${h}</text><line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${mu}" stroke-opacity=".25"/>`;
+    v.forEach((ms,i)=>{s+=`<circle cx="${X(ms).toFixed(1)}" cy="${(y+((i*7)%15)-7).toFixed(1)}" r="5.5" fill="${c[k]}" fill-opacity=".85"/>`});
+    if(v.length){const m=med(v);s+=`<line x1="${X(m)}" x2="${X(m)}" y1="${y-16}" y2="${y+16}" stroke="${ink}" stroke-width="2.5"/>`}});
+  const st=(hi-lo)>600?200:(hi-lo)>250?100:50;for(let t=Math.ceil(lo/st)*st;t<=hi;t+=st)s+=`<text x="${X(t)}" y="${H-10}" font-size="12" text-anchor="middle" fill="${mu}">${t}</text>`;
+  s+=`<text x="${W-R}" y="${H-26}" font-size="12" text-anchor="end" fill="${mu}">ms</text>`;svg.innerHTML=s;
+}
+
+/* ===== 평균 vs 중앙값 끌기 ===== */
+const MM0=[230,245,250,262,270,281,290,305,320];let MM=[...MM0],drag=-1;
+const MMLO=150,MMHI=1000;
+function drawMM(){
+  const svg=$('mmsvg'),[W,H]=size(svg),L=16,R=16,X=v=>L+(v-MMLO)/(MMHI-MMLO)*(W-L-R),y=95,ink=col('ink'),mu=col('mute');
+  const m=mean(MM),d=med(MM);let s=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${mu}" stroke-opacity=".4"/>`;
+  for(let t=200;t<=1000;t+=200)s+=`<text x="${X(t)}" y="${H-8}" font-size="12" text-anchor="${t===1000?'end':'middle'}" fill="${mu}">${t===1000?'1000 ms':t}</text>`;
+  const lab=(x,yy,txt,c,anchorBelow)=>{const tx=Math.min(W-R-60,Math.max(L+60,x));return`<text x="${tx}" y="${yy}" font-size="13" font-weight="700" text-anchor="middle" fill="${c}">${txt}</text>`};
+  s+=`<path d="M${X(m)-8},28 L${X(m)+8},28 L${X(m)},42 Z" fill="${col('m')}"/>`+lab(X(m),22,'평균 '+Math.round(m),col('m'));
+  s+=`<path d="M${X(d)-8},${y+52} L${X(d)+8},${y+52} L${X(d)},${y+38} Z" fill="${col('b')}"/>`+lab(X(d),y+70,'중앙값 '+Math.round(d),col('b'));
+  MM.forEach((v,i)=>{s+=`<circle data-i="${i}" cx="${X(v)}" cy="${y+(i%2?9:-9)}" r="10" fill="${col('a')}" stroke="${ink}" stroke-opacity=".25" style="cursor:grab"/>`});
+  svg.innerHTML=s;$('mmMean').textContent=Math.round(m)+' ms';$('mmMed').textContent=Math.round(d)+' ms';$('mmSd').textContent=Math.round(sd(MM))+' ms';
+  $('mmOut').textContent=MM.length>MM0.length?'늦은 기록 빼기':'아주 늦은 기록(900ms) 추가';
+}
+const mmsvg=$('mmsvg');
+mmsvg.addEventListener('pointerdown',e=>{const c=e.target.closest('circle');if(!c)return;drag=+c.dataset.i;mmsvg.setPointerCapture(e.pointerId)});
+mmsvg.addEventListener('pointermove',e=>{if(drag<0)return;const r=mmsvg.getBoundingClientRect(),v=MMLO+(e.clientX-r.left-16)/(r.width-32)*(MMHI-MMLO);MM[drag]=Math.round(Math.max(MMLO,Math.min(MMHI,v)));drawMM()});
+const mmEnd=()=>{drag=-1};mmsvg.addEventListener('pointerup',mmEnd);mmsvg.addEventListener('pointercancel',mmEnd);
+$('mmOut').addEventListener('click',()=>{if(MM.length>MM0.length)MM.pop();else MM.push(900);drawMM()});
+$('mmReset').addEventListener('click',()=>{MM=[...MM0];drawMM()});
+
+/* ===== 히스토그램 ===== */
+let hsrc='faith';
+function srcData(s){return s==='faith'?FW:S.records.map(r=>r.ms)}
+function drawHist(){
+  const svg=$('hsvg'),[W,H]=size(svg),x=srcData(hsrc),k=+$('hb').value;$('hbv').textContent=k;
+  const mu=col('mute'),ink=col('ink');
+  if(x.length<5){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="14" fill="${mu}">반응속도 기록이 5개 이상 필요해요 (위에서 게임하거나 예시 데이터 채우기)</text>`;return}
+  const lo=Math.min(...x),hi=Math.max(...x),bw=(hi-lo)/k||1,c=new Array(k).fill(0);x.forEach(v=>c[Math.min(k-1,Math.floor((v-lo)/bw))]++);
+  const L=36,R=12,T=14,B=34,mx=Math.max(...c),X=v=>L+(v-lo)/(hi-lo||1)*(W-L-R),Y=n=>H-B-(H-B-T)*n/mx;
+  let s='';for(let i=0;i<k;i++){const x0=X(lo+i*bw),x1=X(lo+(i+1)*bw);s+=`<rect x="${x0+.5}" y="${Y(c[i])}" width="${Math.max(1,x1-x0-1)}" height="${H-B-Y(c[i])}" fill="${col('a')}"/>`}
+  s+=`<line x1="${L}" x2="${W-R}" y1="${H-B+.5}" y2="${H-B+.5}" stroke="${ink}"/>`;
+  const st=niceStep(hi-lo,Math.max(3,Math.floor(W/90)));for(let t=Math.ceil(lo/st)*st;t<=hi;t+=st)s+=`<text x="${X(t)}" y="${H-B+18}" font-size="12" text-anchor="middle" fill="${mu}">${+t.toFixed(3)}</text>`;
+  s+=`<text x="${W-R}" y="${H-4}" font-size="12" text-anchor="end" fill="${mu}">${hsrc==='faith'?'빠르기 (BPM)':'반응시간 (ms)'}</text>`;
+  s+=`<text x="${L-6}" y="${T+10}" font-size="12" text-anchor="end" fill="${mu}">${mx}</text><text x="${L-6}" y="${H-B}" font-size="12" text-anchor="end" fill="${mu}">0</text>`;
+  svg.innerHTML=s;
+}
+function niceStep(r,t){const raw=r/t,p=10**Math.floor(Math.log10(raw)),f=raw/p;return(f<1.5?1:f<3.5?2:f<7.5?5:10)*p}
+$('hb').addEventListener('input',drawHist);
+$('hsrc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;press($('hsrc'),b);hsrc=b.dataset.s;$('hb').value=hsrc==='faith'?3:8;drawHist()});
+
+/* ===== 상자그림 해부 ===== */
+let bsrc='rt';
+function fivenum(a){const x=[...a].sort((p,q)=>p-q),n=x.length,n4=Math.floor((n+3)/2)/2,d=[1,n4,(n+1)/2,n+1-n4,n];return d.map(v=>.5*(x[Math.floor(v)-1]+x[Math.ceil(v)-1]))}
+function drawBox(){
+  const svg=$('bsvg'),[W,H]=size(svg),x=srcData(bsrc),mu=col('mute'),ink=col('ink');
+  if(x.length<5){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="14" fill="${mu}">반응속도 기록이 5개 이상 필요해요</text>`;$('bxl').innerHTML='';return}
+  const f=fivenum(x),iqr=f[3]-f[1],lf=f[1]-1.5*iqr,uf=f[3]+1.5*iqr,inside=x.filter(v=>v>=lf&&v<=uf),wl=Math.min(...inside),wu=Math.max(...inside),out=x.filter(v=>v<lf||v>uf);
+  const lo=Math.min(...x),hi=Math.max(...x),pd=(hi-lo)*.06||1,L=18,R=18,X=v=>L+(v-(lo-pd))/((hi+pd)-(lo-pd))*(W-L-R),y=104,bh=44,c=col('b'),a=col('a');
+  let s=`<line x1="${X(wl)}" x2="${X(f[1])}" y1="${y}" y2="${y}" stroke="${ink}" stroke-width="2"/><line x1="${X(f[3])}" x2="${X(wu)}" y1="${y}" y2="${y}" stroke="${ink}" stroke-width="2"/>`;
+  s+=`<line x1="${X(wl)}" x2="${X(wl)}" y1="${y-12}" y2="${y+12}" stroke="${ink}" stroke-width="2"/><line x1="${X(wu)}" x2="${X(wu)}" y1="${y-12}" y2="${y+12}" stroke="${ink}" stroke-width="2"/>`;
+  s+=`<rect x="${X(f[1])}" y="${y-bh/2}" width="${Math.max(2,X(f[3])-X(f[1]))}" height="${bh}" fill="${a}" fill-opacity=".55" stroke="${ink}" stroke-width="2" rx="3"/><line x1="${X(f[2])}" x2="${X(f[2])}" y1="${y-bh/2}" y2="${y+bh/2}" stroke="${ink}" stroke-width="3.5"/>`;
+  out.forEach(v=>{s+=`<circle cx="${X(v)}" cy="${y}" r="5" fill="none" stroke="${col('m')}" stroke-width="2"/>`});
+  const tag=(v,t,up,cc,row)=>{const xx=X(v),yy=up?y-bh/2-22:y+bh/2+(row?56:30),ly=up?y-bh/2-16:y+bh/2+(row?42:16);return`<line x1="${xx}" x2="${xx}" y1="${up?y-bh/2-4:y+bh/2+4}" y2="${ly}" stroke="${mu}"/><text x="${Math.min(W-30,Math.max(30,xx))}" y="${yy}" font-size="13" text-anchor="middle" fill="${cc||ink}">${t}</text>`};
+  s+=tag(f[1],'Q1',true)+tag(f[2],'중앙값',false)+tag(f[3],'Q3',true)+tag(wl,'수염 끝',false,0,1)+tag(wu,'수염 끝',false,0,1);
+  if(out.length)s+=`<text x="${Math.min(W-40,X(Math.max(...out)))}" y="${y-bh/2-22}" font-size="13" text-anchor="middle" fill="${col('m')}">이상치</text>`;
+  {const yb=y-bh/2-38;s+=`<path d="M${X(f[1])},${yb+6} V${yb} H${X(f[3])} V${yb+6}" fill="none" stroke="${mu}"/><text x="${Math.min(W-40,Math.max(40,(X(f[1])+X(f[3]))/2))}" y="${yb-6}" font-size="13" text-anchor="middle" fill="${ink}">가운데 50%</text>`}
+  svg.innerHTML=s;
+  const u=bsrc==='faith'?'BPM':'ms',r=v=>+v.toFixed(1);
+  $('bxl').innerHTML=[['Q1',r(f[1])],['중앙값',r(f[2])],['Q3',r(f[3])],['IQR = Q3 − Q1',r(iqr)],['수염 범위',`${r(wl)} ~ ${r(wu)}`],['이상치',out.length?out.map(r).join(', '):'없음']].map(([k,v])=>`<div>${k}<b>${esc(v)}${typeof v==='number'?' '+u:''}</b></div>`).join('');
+}
+$('bsrc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;press($('bsrc'),b);bsrc=b.dataset.s;drawBox()});
+
+/* ===== 원 vs 막대 ===== */
+function drawPB(){
+  const V=[23,22,20,18,17],N=['A','B','C','D','E'],C=[col('a'),col('b'),col('m'),'#3aa57a','#8a63d2'],tot=V.reduce((a,b)=>a+b,0),ink=col('ink');
+  let s='',ang=-Math.PI/2;V.forEach((v,i)=>{const a2=ang+v/tot*2*Math.PI,x1=110+95*Math.cos(ang),y1=110+95*Math.sin(ang),x2=110+95*Math.cos(a2),y2=110+95*Math.sin(a2),mid=(ang+a2)/2;
+    s+=`<path d="M110,110 L${x1},${y1} A95,95 0 0 1 ${x2},${y2} Z" fill="${C[i]}" stroke="${col('bg')}" stroke-width="2"/><text x="${110+62*Math.cos(mid)}" y="${110+62*Math.sin(mid)+6}" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">${N[i]}</text>`;ang=a2});
+  $('pie').innerHTML=s;
+  let b='';V.forEach((v,i)=>{const x=20+i*44,h=v*7.5;b+=`<rect x="${x}" y="${190-h}" width="34" height="${h}" fill="${C[i]}" rx="3"/><text x="${x+17}" y="${210}" font-size="16" text-anchor="middle" fill="${ink}">${N[i]}</text>`});
+  b+=`<line x1="14" x2="236" y1="190.5" y2="190.5" stroke="${ink}"/>`;$('barc').innerHTML=b;
+}
+
+/* ===== R 셀 연결 (엔진은 아래 module) ===== */
+const cells=[...document.querySelectorAll('.cell')];
+const fit=ta=>{ta.style.height='auto';ta.style.height=(ta.scrollHeight+4)+'px'};
+cells.forEach(c=>{const ta=c.querySelector('textarea');ta.dataset.orig=ta.value;
+  c.querySelector('.run').addEventListener('click',()=>window.D1.run?.(c,'all'));
+  c.querySelector('.runl').addEventListener('click',()=>window.D1.run?.(c,'line'));
+  const sa=c.querySelector('.sa'),ans=c.querySelector('.ans');
+  if(sa)sa.addEventListener('click',()=>{const open=ans.hidden;ans.hidden=!open;sa.setAttribute('aria-expanded',open);sa.textContent=open?'정답 숨기기':'정답 보기'});
+  c.querySelector('.ins')?.addEventListener('click',()=>{ta.value=ans.querySelector('pre').textContent;fit(ta)});
+  c.querySelector('.rs').addEventListener('click',()=>{ta.value=ta.dataset.orig;fit(ta)});
+  c.querySelector('.cp').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(ta.value);b.textContent='복사됨'}catch{ta.select();b.textContent='선택됨'}setTimeout(()=>b.textContent='복사',1500)});
+  ta.addEventListener('input',()=>fit(ta));
+  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();window.D1.run?.(c,e.shiftKey?'all':'line');return}if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ta.setRangeText('  ',ta.selectionStart,ta.selectionEnd,'end')}});
+});
+const q=s=>'"'+String(s).replace(/["\\]/g,'')+'"';
+window.D1={
+  n:()=>S.records.length,
+  defineR:()=>SONGS_R+'\n'+`rt <- data.frame(trial = as.integer(c(${S.records.map(r=>r.trial|0).join(',')})), hand = factor(c(${S.records.map(r=>q(r.hand)).join(',')}), levels = c(${HANDS.map(q).join(',')})), ms = as.numeric(c(${S.records.map(r=>+r.ms||0).join(',')})))`,
+  run:null
+};
+
+/* ===== 상태 유지와 시작 ===== */
+window.claude?.hot?.snapshot?.(()=>({records:S.records,fs:S.fs,hand:S.hand,qa:QA,codes:Object.fromEntries(cells.map(c=>[c.dataset.k,c.querySelector('textarea').value]))}));
+function boot(d){
+  if(d&&Array.isArray(d.records)){S.records=d.records;S.fs=d.fs||S.fs;S.hand=d.hand||S.hand;QA=d.qa||{};
+    if(d.codes)cells.forEach(c=>{const v=d.codes[c.dataset.k];if(typeof v==='string')c.querySelector('textarea').value=v})}
+  else{try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&Array.isArray(j.records)){S.records=j.records;S.fs=j.fs||S.fs}}catch{}}
+  syncHands();quizRender();rrDraw(0);rrStats();drawPB();drawMM();render();drawHist();drawBox();
+  cells.forEach(c=>fit(c.querySelector('textarea')));
+}
+const redraw=()=>{drawStrip();drawMM();drawHist();drawBox();drawPB();rrDraw(rr?100:0)};
+const ro=new ResizeObserver(()=>{drawStrip();drawMM();drawHist();drawBox()});
+['strip','mmsvg','hsvg','bsvg'].forEach(id=>ro.observe($(id)));
+const mo=new MutationObserver(redraw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
+}
+</script>
+
+<script type="module">
+const $=id=>document.getElementById(id);
+const pill=$('rpill'),msg=$('rmsg');
+let webR=null,shelter=null,ready=false,busy=false;
+const t0=performance.now();
+const timer=setInterval(()=>{if(!ready)msg.textContent=`R 내려받는 중… 약 22MB · ${Math.round((performance.now()-t0)/1000)}초`},500);
+function show(out,items,err){
+  out.replaceChildren(...items);
+  if(err){const p=document.createElement('pre');p.className='e';p.textContent=err;out.append(p)}
+  if(!out.childNodes.length){const p=document.createElement('p');p.className='empty';p.textContent='(출력 없음)';out.append(p)}
+}
+async function exprStatus(code){
+  return await webR.evalRString(`tryCatch({parse(text=${JSON.stringify(code)}); "ok"}, error=function(e) if (grepl("end of input", conditionMessage(e))) "inc" else "err")`);
+}
+async function pick(ta){
+  const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
+  const lines=v.split('\n'),starts=[];let p=0;for(const l of lines){starts.push(p);p+=l.length+1}
+  const lineOf=pos=>{let i=0;while(i+1<lines.length&&starts[i+1]<=pos)i++;return i};
+  if(b>a){return{code:v.slice(a,b),next:b}}
+  const i=lineOf(a);let found=null;
+  outer:for(let st=i;st>=Math.max(0,i-20);st--){
+    for(let e=i;e<Math.min(lines.length,i+40);e++){
+      const code=lines.slice(st,e+1).join('\n'),r=await exprStatus(code);
+      if(r==='ok'){found={code,last:e};break outer}
+      if(r==='err')break;
+    }
+  }
+  if(!found)found={code:lines[i],last:i};
+  let n=found.last+1;while(n<lines.length&&!lines[n].trim())n++;
+  return{code:found.code,next:n<lines.length?starts[n]:v.length};
+}
+function echo(code){const e=document.createElement('pre');e.className='echo';e.textContent=code.split('\n').map((l,k)=>(k?'+ ':'> ')+l).join('\n');return e}
+async function run(cell,mode){
+  if(!ready||busy)return;
+  const ta=cell.querySelector('textarea'),out=cell.querySelector('.out'),btns=cell.querySelectorAll('.run,.runl');
+  busy=true;btns.forEach(b=>b.disabled=true);
+  let code=ta.value,next=null;
+  try{
+    if(!code.trim()){show(out,[],'코드를 먼저 써 보세요. 막히면 "정답 보기"를 눌러 보세요.');return}
+    if(mode==='line'){const r=await pick(ta);code=r.code;next=r.next}
+    const put=(items,err)=>{
+      if(mode==='line'){if(out.querySelector('.empty'))out.replaceChildren();out.append(echo(code),...items);if(err){const p=document.createElement('pre');p.className='e';p.textContent=err;out.append(p)}out.scrollTop=out.scrollHeight}
+      else show(out,items,err);
+    };
+    if(/___/.test(code)){put([],'빈칸(___)을 먼저 채워 주세요. 막히면 "정답 보기"를 눌러 보세요.')}
+    else if(/\brt\b/.test(code)&&!window.D1.n()){put([],'아직 반응속도 기록이 없어요. 위에서 게임을 하거나 "예시 데이터 채우기"를 누른 뒤 실행하세요.')}
+    else{
+      await webR.evalRVoid(window.D1.defineR());
+      try{
+        const res=await shelter.captureR(code,{withAutoprint:true,captureStreams:true,captureConditions:false,captureGraphics:{width:600,height:420,pointsize:16,bg:"white"}});
+        const items=[];
+        for(const img of res.images){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0);items.push(c)}
+        const txt=res.output.filter(o=>o.type==='stdout'||o.type==='stderr').map(o=>o.data).join('\n');
+        if(txt){const p=document.createElement('pre');p.textContent=txt;items.push(p)}
+        put(items);
+      }catch(e){put([],'오류: '+(e&&e.message?e.message:String(e)))}
+    }
+    if(mode==='line'&&next!==null){ta.focus({preventScroll:true});ta.setSelectionRange(next,next)}
+  }finally{try{await shelter.purge()}catch{}busy=false;btns.forEach(b=>b.disabled=false)}
+}
+window.D1.run=run;
+try{
+  const {WebR,ChannelType}=await import('../webr/webr.js');
+  const base=new URL('../webr/',location.href).href;
+  webR=new WebR({baseUrl:base,repoUrl:base,channelType:ChannelType.PostMessage,interactive:false});
+  await webR.init();
+  shelter=await new webR.Shelter();
+  ready=true;clearInterval(timer);pill.className='ok';msg.textContent='R 준비 완료';setTimeout(()=>{pill.hidden=true},4000);
+  document.querySelectorAll('.cell .run,.cell .runl').forEach(b=>b.disabled=false);
+}catch(e){
+  clearInterval(timer);pill.className='err';msg.textContent='R을 불러오지 못했어요 · 코드를 복사해 RStudio에서 실행하세요';
+}
+</script>
+</body>
+</html>

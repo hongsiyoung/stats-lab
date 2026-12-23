@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 예비대학 Day 3 · 추정과 검정</title>
+<meta name="claude:search" content="예비대학 통계 실습 3일차: 점추정, 신뢰구간, 가설검정, p-value를 애니메이션과 브라우저 R(webR)로 실습">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#17181c,#eceef3);--mute:light-dark(#5b5f6b,#a3a8b5);--line:light-dark(#e2e4ea,#2a2e38);--panel:light-dark(#f3f4f8,#171a21);--band:light-dark(#2448d8,#1a2f8c);--a:light-dark(#efa400,#ffc83d);--b:light-dark(#2448d8,#8fa8ff);--m:light-dark(#d23a3a,#ff7a7a);--go:#17b26a;--wait:#c8343c;--pop:light-dark(#f2554a,#ff7a6e);--mean:var(--a);--curve:var(--b);--ok:light-dark(#1d7f4e,#5fd39a);--bad:light-dark(#c1121f,#ff8a8a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.alt{background:var(--panel)}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{line-height:1.15;margin:0 0 .45em;font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(26px,3.2vw,36px)}h3{font-size:clamp(19px,2vw,22px);margin-top:1.6em}
+p{margin:0 0 1em;max-width:70ch}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code,pre,textarea.code{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+code{font-size:.92em;background:var(--panel);padding:1px 5px;border-radius:5px}.alt code{background:var(--bg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:var(--band);color:#fff}
+.hero h1{font-size:clamp(34px,5.2vw,54px);margin-bottom:.3em}
+.hero .eyebrow{margin:0 0 .5em;font-size:clamp(15px,1.6vw,18px);font-weight:600;letter-spacing:.02em;opacity:.85}
+.hero .lead{font-size:clamp(16px,1.7vw,19px);opacity:.93;max-width:62ch}
+.agenda{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:26px}
+@media(max-width:900px){.agenda{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.agenda{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.agenda a{color:#fff;text-decoration:none;background:rgba(255,255,255,.12);border-radius:12px;padding:12px 14px;display:block;min-height:76px}
+.agenda a:hover{background:rgba(255,255,255,.2)}
+.agenda b{display:block;font-size:16px;line-height:1.3}
+.agenda span{font-size:13px;opacity:.8}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:15px;display:inline-flex;align-items:center;gap:8px}
+.seg button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.btn{min-height:44px;padding:6px 14px;border-radius:10px;border:0;background:var(--panel);font-size:15px}
+.alt .btn{background:var(--bg)}
+.btn.pri{background:var(--a);color:#1b1400;font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border-radius:16px;padding:clamp(14px,2vw,22px)}
+.alt .card{background:var(--bg)}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.kv div{background:var(--bg);border-radius:10px;padding:8px 12px}
+.alt .kv div{background:var(--panel)}
+.kv .k{font-size:13px;color:var(--mute)}
+.kv .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+.hint{font-size:14px;color:var(--mute)}
+svg text{font-family:"IBM Plex Sans KR",system-ui,sans-serif}
+</style>
+<style>
+.cells{display:grid;gap:18px;margin-top:18px}
+.cell{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media(max-width:900px){.cell{grid-template-columns:minmax(0,1fr)}}
+.cell .lab{grid-column:1/-1;font-weight:600;margin:0 0 -4px}
+.cell .lab span{font-weight:400;color:var(--mute);font-size:15px}
+.ed{background:#14161c;border-radius:12px;overflow:hidden}
+.ed textarea{display:block;width:100%;border:0;resize:vertical;background:transparent;color:#e8eaf0;padding:14px 16px;font-size:15px;line-height:1.6;tab-size:2;white-space:pre;overflow:auto;min-height:90px}
+.ed .bar2{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#1d2029}
+.ed .bar2 button{min-height:44px;padding:6px 14px;border-radius:9px;border:0;background:#2b2f3b;color:#e8eaf0;font-size:15px}
+.ed .bar2 .run{background:var(--a);color:#1b1400;font-weight:700}
+.ed .bar2 .run:disabled{opacity:.5;cursor:wait}
+.out{background:var(--panel);border-radius:12px;padding:12px 14px;min-height:60px}
+.alt .out{background:var(--bg)}
+.out pre{margin:0;font-size:14px;line-height:1.55;white-space:pre-wrap}
+.out pre.e{color:var(--bad)}
+.out canvas{width:100%;max-width:640px;height:auto;display:block;margin:0 auto 8px;border-radius:8px;background:#fff}
+.out{max-height:80vh;overflow:auto}
+.out pre.echo{color:var(--mute);margin-top:8px}.out pre.echo:first-child{margin-top:0}
+.ed .bar2 .runl{background:#3a3f4f}
+.ed .bar2 .sa[aria-expanded=true]{background:#e8eaf0;color:#14161c}
+.ans{border-top:1px solid #2b2f3b;background:#101217}
+.ans .ah{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;color:#9aa0ad;font-size:13px}
+.ans .ah button{min-height:40px;padding:4px 12px;border-radius:8px;border:0;background:#2b2f3b;color:#e8eaf0;font-size:14px}
+.ans pre{margin:0;padding:4px 16px 14px;color:#b9f6ca;font-size:14px;line-height:1.6;white-space:pre;overflow-x:auto}
+.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 6px}
+@media(max-width:700px){.keys{grid-template-columns:minmax(0,1fr)}}
+.keys div{background:var(--bg);border-radius:12px;padding:10px 14px}
+.keys span{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+kbd{font-family:"IBM Plex Mono",monospace;font-size:13px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.out .empty{color:var(--mute);font-size:14px;margin:0}
+#rpill{position:fixed;left:12px;bottom:12px;z-index:9;font-size:14px;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+#rpill i{width:9px;height:9px;border-radius:50%;background:var(--a)}
+#rpill.ok i{background:#3fd08a}#rpill.err i{background:#ff6b6b}
+#rpill.ok{opacity:.85}
+.cell .tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;margin-right:8px;vertical-align:2px;background:var(--line);color:var(--ink)}
+.cell .tag.t2{background:var(--a);color:#1b1400}
+.cell .q{grid-column:1/-1;margin:0;padding:10px 14px;border-left:4px solid var(--a);border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--a) 12%,transparent)}
+.cell.pr{margin-bottom:10px}
+.ed textarea::placeholder{color:#7d8394}
+#rpill[hidden]{display:none}
+</style>
+<style>
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 28px}
+@media(max-width:860px){.sum{grid-template-columns:minmax(0,1fr)}}
+.sum div{background:var(--bg);border-radius:14px;padding:16px}
+.sum b{display:block;font-size:18px;margin-bottom:6px}
+.hw{display:grid;gap:10px}
+details{background:var(--bg);border-radius:12px;padding:0 16px}
+summary{cursor:pointer;min-height:56px;display:flex;align-items:center;font-weight:600;padding:12px 0;list-style:none;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--a);color:#1b1400;display:grid;place-items:center;font-weight:700}
+details>div{padding:0 0 14px 42px}
+details pre{background:var(--panel);border-radius:8px;padding:10px 12px;font-size:14px;margin:6px 0 0}
+footer{font-size:14px;color:var(--mute)}
+</style>
+<style>
+.slider{display:flex;align-items:center;gap:12px;margin:8px 0}
+.slider label{min-width:6.5em}
+.slider input{flex:1;accent-color:var(--b);height:28px}
+.slider output{font-weight:700;font-variant-numeric:tabular-nums;min-width:4.2em;text-align:right}
+.viz{width:100%;display:block}
+#ptsvg{height:170px}
+#cisvg{height:clamp(360px,52vh,520px)}
+#cosvg{height:260px}
+#pvsvg{height:290px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.note{background:var(--panel);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:15px}
+.alt .note,.card .note{background:var(--bg)}
+.alt .card .note{background:var(--panel)}
+.card .btn{background:var(--bg)}
+.alt .card .btn{background:var(--panel)}
+.card .btn.pri,.alt .card .btn.pri{background:var(--a)}
+.formula{font-family:"IBM Plex Mono",monospace;font-size:clamp(16px,1.8vw,19px);background:var(--panel);border-radius:12px;padding:12px 14px;margin:12px 0;text-align:center}
+.alt .formula{background:var(--bg)}
+.verdict{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.verdict.rej{background:color-mix(in srgb,var(--m) 16%,transparent)}
+.verdict.keep{background:color-mix(in srgb,var(--b) 14%,transparent)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+@media(max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps div{background:var(--panel);border-radius:14px;padding:14px}
+.steps b{display:block;margin-bottom:4px}
+.steps em{font-style:normal;font-size:13px;color:var(--mute);display:block;margin-bottom:6px}
+.kv.k2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:480px){.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="band hero">
+  <div class="in">
+    <p class="eyebrow">2027 예비대학 · Day 3</p>
+    <h1>추정과 검정</h1>
+  </div>
+</header>
+
+<!-- ============ 점추정 ============ -->
+<section id="point" class="band">
+  <div class="in two">
+    <div>
+      <h2>숫자 하나로 답하면 거의 항상 틀려요</h2>
+      <p>우리 학교 학생 3000명의 평균 키 <code>μ</code>가 궁금해서 25명을 뽑아 평균을 냈더니 168.4cm였어요. 그럼 "평균 키는 168.4cm"라고 말해도 될까요?</p>
+      <p>이렇게 숫자 하나로 추정하는 것을 <strong>점추정</strong>이라고 해요. 그런데 다른 25명을 뽑으면 다른 값이 나와요. 진짜 μ와 소수점까지 똑같을 가능성은 거의 없어요.</p>
+      <p class="hint">해보기: 표본을 여러 번 뽑아 보세요. 그리고 "진짜 μ 보기"를 눌러 보세요. 이 시뮬레이션에서만 진짜 값을 알 수 있어요.</p>
+      <div class="note">그래서 "168.4cm"보다 <b>"166cm에서 171cm 사이일 것 같다, 그리고 그 말을 얼마나 믿을 수 있는지"</b>를 함께 말하는 게 더 정직해요. 그게 신뢰구간이에요.</div>
+    </div>
+    <div class="card">
+      <svg id="ptsvg" class="viz" role="img" aria-label="표본평균들의 점그림"></svg>
+      <div class="row"><button class="btn pri" id="pt1">25명 뽑아 평균 내기</button><button class="btn" id="pt10">10번</button><button class="btn" id="ptShow" aria-pressed="false">진짜 μ 보기</button><button class="btn" id="ptReset">지우기</button></div>
+      <div class="kv">
+        <div><div class="k">이번 x̄</div><div class="v" id="ptLast">–</div></div>
+        <div><div class="k">뽑은 횟수</div><div class="v" id="ptB">0</div></div>
+        <div><div class="k">진짜 μ</div><div class="v" id="ptMu">?</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 신뢰구간 ============ -->
+<section id="ci" class="band alt">
+  <div class="in two">
+    <div>
+      <h2>신뢰구간: 그물을 던진다</h2>
+      <p>표본평균 x̄는 진짜 평균 μ 근처에서 정규분포 N(μ, σ²/n)를 따라 흔들려요. 그래서 x̄에서 양쪽으로 조금씩 넓힌 구간을 만들면, 그 구간이 μ를 품을 확률을 정할 수 있어요.</p>
+      <div class="formula">x̄ ± z × σ / √n</div>
+      <p>95% 신뢰구간이면 z = 1.96이에요(표준정규분포에서 가운데 95%의 경계). 90%면 1.645, 99%면 2.576이에요.</p>
+      <div class="note"><b>"95%"의 뜻</b> · 이렇게 구간을 100번 만들면 그중 약 95개가 진짜 μ를 품는다는 뜻이에요. 이미 만든 구간 하나는 μ를 품었거나 못 품었거나 둘 중 하나예요. 오른쪽 그림에서 직접 확인해 보세요.</div>
+      <p class="hint" style="margin-top:12px">해보기: 신뢰수준을 99%로 올리면 구간은 어떻게 되나요? n을 키우면요? 넓은 구간은 자주 맞지만 쓸모가 줄어요.</p>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-top:0"><span class="hint">표본 크기 n</span><div class="seg" id="cin"><button data-n="5" aria-pressed="false">5</button><button data-n="10" aria-pressed="false">10</button><button data-n="25" aria-pressed="true">25</button><button data-n="100" aria-pressed="false">100</button></div></div>
+      <div class="row"><span class="hint">신뢰수준</span><div class="seg" id="cic"><button data-c="0.90" aria-pressed="false">90%</button><button data-c="0.95" aria-pressed="true">95%</button><button data-c="0.99" aria-pressed="false">99%</button></div></div>
+      <svg id="cisvg" class="viz" role="img" aria-label="신뢰구간 여러 개, μ를 놓친 구간은 빨간색"></svg>
+      <div class="legend"><span><i style="background:var(--b)"></i>μ를 품은 구간</span><span><i style="background:var(--m)"></i>μ를 놓친 구간</span><span><i style="background:var(--a)"></i>진짜 μ = 50</span></div>
+      <div class="kv">
+        <div><div class="k">만든 구간</div><div class="v" id="ciB">0</div></div>
+        <div><div class="k">μ를 품은 비율</div><div class="v" id="ciCov">–</div></div>
+        <div><div class="k">구간 폭</div><div class="v" id="ciW">–</div></div>
+      </div>
+      <div class="row"><button class="btn pri" id="ci1">구간 1개</button><button class="btn" id="ci20">20개</button><button class="btn" id="ci100">100개</button><button class="btn" id="ciReset">지우기</button></div>
+      <p class="hint" style="margin:8px 0 0">모집단: 평균 50, 표준편차 10인 정규분포 (그림에는 최근 100개만 보여요)</p>
+    </div>
+  </div>
+  <div class="in">
+    <div class="cells">
+<div class="keys"><div><b>줄 실행</b> · <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd><span>커서가 있는 줄(또는 선택한 부분)만 실행하고 다음 줄로 넘어가요.</span></div><div><b>전체 실행</b> · <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>Enter</kbd><span>칸 전체를 실행해요. 예시를 실행해 본 뒤 연습 칸에 직접 써 보고, 막히면 정답 보기를 누르세요.</span></div></div><div class="cell ex" data-k="ci1"><p class="lab"><span class="tag">예시</span>신뢰구간 계산하기 <span>· 치킨 배달 시간</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드"># 단골 치킨집에서 16번 시켜 먹은 배달 시간: 평균 34분
+# 배달 시간의 표준편차는 8분이라고 알고 있다고 가정해요
+xbar &lt;- 34
+sigma &lt;- 8
+n &lt;- 16
+z &lt;- qnorm(0.975)            # 95% 신뢰구간의 z: 위쪽 2.5%를 남기는 지점
+z
+xbar - z * sigma / sqrt(n)   # 구간의 아래 끝
+xbar + z * sigma / sqrt(n)   # 구간의 위 끝</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div><div class="cell pr" data-k="ci1q"><p class="lab"><span class="tag t2">연습</span>99% 신뢰구간</p><p class="q">같은 배달 데이터로 <b>99%</b> 신뢰구간을 구해 보세요. 99%면 양쪽에 0.5%씩 남기니까 z는 <code>qnorm(0.995)</code>예요. 95% 구간보다 넓나요, 좁나요?</p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드" placeholder="여기에 직접 코드를 써 보세요"></textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="sa" aria-expanded="false">정답 보기</button><button class="rs">지우기</button><button class="cp">복사</button></div><div class="ans" hidden><div class="ah"><span>정답 예시</span><button class="ins">편집창에 넣기</button></div><pre>xbar &lt;- 34
+sigma &lt;- 8
+n &lt;- 16
+z &lt;- qnorm(0.995)
+xbar - z * sigma / sqrt(n)
+xbar + z * sigma / sqrt(n)</pre></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div><div class="cell ex" data-k="ci2"><p class="lab"><span class="tag">예시</span>"95%"를 시뮬레이션으로 확인 <span>· 위 그림을 R로</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드"># 진짜 평균이 50인 모집단에서 신뢰구간 1000개 만들기
+# replicate(횟수, { 할 일 }): 중괄호 안의 일을 여러 번 반복
+covered &lt;- replicate(1000, {
+  x  &lt;- rnorm(25, mean = 50, sd = 10)       # 표본 25개 뽑기
+  lo &lt;- mean(x) - 1.96 * 10 / sqrt(25)      # 아래 끝
+  hi &lt;- mean(x) + 1.96 * 10 / sqrt(25)      # 위 끝
+  lo &lt; 50 &amp; 50 &lt; hi                         # 구간이 50을 품었나? (TRUE/FALSE)
+})
+mean(covered)   # TRUE의 비율: 0.95 근처일까?</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div><div class="cell pr" data-k="ci2q"><p class="lab"><span class="tag t2">연습</span>90%로 바꾸면?</p><p class="q">위 코드에서 1.96을 <code>1.645</code>(90% 신뢰구간의 z)로 바꿔 실행해 보세요. 50을 품은 구간의 비율이 얼마쯤 나오나요?</p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드" placeholder="여기에 직접 코드를 써 보세요"></textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="sa" aria-expanded="false">정답 보기</button><button class="rs">지우기</button><button class="cp">복사</button></div><div class="ans" hidden><div class="ah"><span>정답 예시</span><button class="ins">편집창에 넣기</button></div><pre>covered &lt;- replicate(1000, {
+  x  &lt;- rnorm(25, mean = 50, sd = 10)
+  lo &lt;- mean(x) - 1.645 * 10 / sqrt(25)
+  hi &lt;- mean(x) + 1.645 * 10 / sqrt(25)
+  lo &lt; 50 &amp; 50 &lt; hi
+})
+mean(covered)   # 0.90 근처</pre></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div><div class="cell ex" data-k="ci3"><p class="lab"><span class="tag">도전</span>140년 전 빛의 속도 측정 <span>· 신뢰구간이 진짜 값을 품을까?</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드"># 1879년 마이컬슨의 빛의 속도 측정 100번 (단위 km/s)
+speed &lt;- morley$Speed + 299000
+mean(speed)
+t.test(speed)$conf.int   # 95% 신뢰구간
+# 오늘날 알려진 빛의 속도: 299792.458 km/s. 구간 안에 있나요?</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div>
+    </div>
+    <div class="note" style="margin-top:18px"><b>빛의 속도 칸을 실행해 봤다면</b> · 신뢰구간은 표본이 우연히 흔들리는 것만 고려해요. 측정 장비가 한쪽으로 치우쳐 있으면(계통 오차) 구간을 아무리 좁혀도 진짜 값을 놓칠 수 있어요. <code>t.test</code>는 σ를 모를 때 표본 표준편차로 대신 계산하는 방법이에요.</div>
+  </div>
+</section>
+
+<!-- ============ 가설검정 논리 ============ -->
+<section id="logic" class="band">
+  <div class="in">
+    <h2>가설검정은 재판과 같아요</h2>
+    <p>"이 동전은 공정하지 않다"는 주장을 하고 싶다면, 거꾸로 <strong>공정하다고 일단 믿어 주고</strong> 시작해요. 그런데도 증거가 너무 이상하면 그 믿음을 버려요. 피고인을 무죄로 추정하고, 증거가 충분할 때만 유죄를 선고하는 것과 같아요.</p>
+    <div class="steps">
+      <div><em>1단계</em><b>귀무가설 H₀</b>"동전은 공정하다 (p = 0.5)". 일단 믿어 주는 쪽이에요.</div>
+      <div><em>2단계</em><b>대립가설 H₁</b>"앞면이 더 잘 나온다 (p &gt; 0.5)". 내가 보이고 싶은 주장이에요.</div>
+      <div><em>3단계</em><b>증거와 p-value</b>H₀가 맞다면 지금만큼 (또는 더) 극단적인 결과가 나올 확률을 계산해요.</div>
+      <div><em>4단계</em><b>판결</b>p-value가 유의수준 α(보통 0.05)보다 작으면 H₀를 기각해요. 아니면 "기각하지 못한다".</div>
+    </div>
+  </div>
+  <div class="in two">
+    <div>
+      <h3 style="margin-top:0">해보기: 의심스러운 동전</h3>
+      <p>친구의 동전을 20번 던졌더니 앞면이 여러 번 나왔어요. 몇 번부터 "이 동전 이상한데?"라고 할 수 있을까요? 슬라이더로 앞면 수를 바꿔 보세요.</p>
+      <p>막대는 <strong>공정한 동전이라면</strong> 20번 중 앞면이 k번 나올 확률(어제 배운 이항분포 B(20, 0.5))이에요. 빨간 막대들의 합이 p-value예요.</p>
+      <div class="note"><b>주의</b> · "기각하지 못한다"는 "공정하다고 증명됐다"가 아니에요. 증거가 부족하다는 뜻일 뿐이에요. 무죄 판결이 결백의 증명이 아닌 것과 같아요.</div>
+    </div>
+    <div class="card">
+      <div class="slider"><label for="cok">앞면 수</label><input type="range" id="cok" min="0" max="20" value="15"><output id="cokv">15</output></div>
+      <svg id="cosvg" class="viz" role="img" aria-label="공정한 동전 20번의 앞면 수 분포와 p-value 영역"></svg>
+      <div class="kv k2">
+        <div><div class="k" id="coLab">p-value = P(X ≥ 15)</div><div class="v" id="coP">–</div></div>
+        <div><div class="k">α = 0.05 에서</div><div class="v" id="coD" style="font-size:18px">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ p-value ============ -->
+<section id="pv" class="band alt">
+  <div class="in two">
+    <div>
+      <h2>p-value: 평균에 대한 검정</h2>
+      <p>예시 상황: 프로야구 선수들의 시즌 홈런 수는 평균 14개, 표준편차 10.7개로 알려져 있다고 해요. 올해 선수 30명을 뽑았더니 평균이 15.37개였어요. 올해 홈런이 늘었다고 할 수 있을까요?</p>
+      <div class="formula">z = (x̄ − μ₀) / (σ / √n)</div>
+      <p>H₀가 맞다면(μ = 14) x̄는 N(14, 10.7²/30)를 따라요. 관찰한 x̄가 이 곡선의 꼬리 쪽 멀리에 있을수록 p-value가 작아요.</p>
+      <p class="hint">해보기: x̄를 움직여 p-value가 0.05보다 작아지는 지점을 찾아보세요. 같은 x̄ = 15.37이라도 n을 100으로 늘리면 결론이 어떻게 되나요?</p>
+      <div class="note"><b>단측과 양측</b> · "늘었다"만 보이고 싶으면 오른쪽 꼬리만(단측), "달라졌다"를 보이고 싶으면 양쪽 꼬리를 다 봐요(양측). 양측 p-value는 단측의 두 배예요. 어느 쪽을 볼지는 데이터를 보기 전에 정해야 해요.</div>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-top:0"><span class="hint">표본 크기 n</span><div class="seg" id="pvn"><button data-n="10" aria-pressed="false">10</button><button data-n="30" aria-pressed="true">30</button><button data-n="100" aria-pressed="false">100</button></div></div>
+      <div class="row"><span class="hint">대립가설</span><div class="seg" id="pvalt"><button data-a="greater" aria-pressed="true">μ &gt; 14 (단측)</button><button data-a="two" aria-pressed="false">μ ≠ 14 (양측)</button></div></div>
+      <div class="slider"><label for="pvx">관찰한 x̄</label><input type="range" id="pvx" min="8" max="20" step="0.01" value="15.37"><output id="pvxv">15.37</output></div>
+      <svg id="pvsvg" class="viz" role="img" aria-label="귀무가설 아래 표본평균의 분포와 p-value 영역"></svg>
+      <div class="kv">
+        <div><div class="k">z</div><div class="v" id="pvz">–</div></div>
+        <div><div class="k">p-value</div><div class="v" id="pvp">–</div></div>
+        <div><div class="k">표준오차 σ/√n</div><div class="v" id="pvse">–</div></div>
+      </div>
+      <div class="verdict" id="pvV">–</div>
+    </div>
+  </div>
+  <div class="in">
+    <div class="cells">
+<div class="cell ex" data-k="h1"><p class="lab"><span class="tag">예시</span>z검정 손으로 계산하기 <span>· 위 그림의 숫자를 R로</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드">mu0 &lt;- 14        # 귀무가설의 평균
+sigma &lt;- 10.7    # 모표준편차
+n &lt;- 30          # 표본 크기
+xbar &lt;- 15.37    # 표본평균
+z &lt;- (xbar - mu0) / (sigma / sqrt(n))
+z
+1 - pnorm(z)     # 단측 p-value: 오른쪽 꼬리 넓이</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div><div class="cell pr" data-k="h1q"><p class="lab"><span class="tag t2">연습</span>표본이 100명이면?</p><p class="q">같은 예시에서 표본이 <b>100명</b>이고 평균은 똑같이 15.37개였다면 z와 단측 p-value는 얼마일까요? 위 그림에서 n = 100을 눌러 확인해 보세요.</p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드" placeholder="여기에 직접 코드를 써 보세요"></textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="sa" aria-expanded="false">정답 보기</button><button class="rs">지우기</button><button class="cp">복사</button></div><div class="ans" hidden><div class="ah"><span>정답 예시</span><button class="ins">편집창에 넣기</button></div><pre>mu0 &lt;- 14
+sigma &lt;- 10.7
+n &lt;- 100
+xbar &lt;- 15.37
+z &lt;- (xbar - mu0) / (sigma / sqrt(n))
+z
+1 - pnorm(z)</pre></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div><div class="cell ex" data-k="h2"><p class="lab"><span class="tag">예시</span>동전 검정을 R로 <span>· 위 "의심스러운 동전"과 같은 계산</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드"># 20번 중 앞면 15번. 공정한 동전(p = 0.5)이라면?
+1 - pbinom(14, size = 20, prob = 0.5)    # P(X ≥ 15)
+binom.test(15, 20, p = 0.5, alternative = "greater")</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div><div class="cell pr" data-k="h2q"><p class="lab"><span class="tag t2">연습</span>100번 중 60번</p><p class="q">동전을 <b>100번</b> 던져 앞면이 60번 나왔어요. 공정하지 않다(앞면이 더 잘 나온다)고 할 수 있을지 <code>binom.test</code>로 검정해 보세요.</p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드" placeholder="여기에 직접 코드를 써 보세요"></textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="sa" aria-expanded="false">정답 보기</button><button class="rs">지우기</button><button class="cp">복사</button></div><div class="ans" hidden><div class="ah"><span>정답 예시</span><button class="ins">편집창에 넣기</button></div><pre>binom.test(60, 100, p = 0.5, alternative = "greater")</pre></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ R로 검정하기 ============ -->
+<section id="more" class="band">
+  <div class="in">
+    <h2>R은 검정 함수를 이미 갖고 있어요</h2>
+    <p>계산은 R이 해 주니까, 우리가 할 일은 <strong>가설을 세우고, 맞는 함수를 고르고, 출력에서 p-value를 찾아 해석하는 것</strong>이에요. 출력에서 <code>p-value</code>가 적힌 줄을 찾아보세요.</p>
+    <div class="cells">
+<div class="cell ex" data-k="m1"><p class="lab"><span class="tag">예시</span>비율 검정 <span>· 게임 뽑기 확률, 믿어도 될까?</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드"># 게임에서 최고 등급(SSR)이 나올 확률이 3%라고 적혀 있어요
+# 500번 뽑았더니 SSR이 8번 나왔어요. 실제 확률이 3%보다 낮은 걸까?
+8 / 500
+prop.test(8, 500, p = 0.03, alternative = "less", correct = FALSE)</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div><div class="cell pr" data-k="m1q"><p class="lab"><span class="tag t2">연습</span>친구의 뽑기 기록</p><p class="q">친구는 200번 뽑아서 SSR이 4번 나왔어요. 이 기록으로도 "표기된 3%보다 낮다"고 할 수 있을까요? 출력에서 p-value를 찾아 α = 0.05로 판단해 보세요.</p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드" placeholder="여기에 직접 코드를 써 보세요"></textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="sa" aria-expanded="false">정답 보기</button><button class="rs">지우기</button><button class="cp">복사</button></div><div class="ans" hidden><div class="ah"><span>정답 예시</span><button class="ins">편집창에 넣기</button></div><pre>4 / 200
+prop.test(4, 200, p = 0.03, alternative = "less", correct = FALSE)</pre></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div><div class="cell ex" data-k="m2"><p class="lab"><span class="tag">예시</span>짝지은 t검정 <span>· 1일차 반응속도: 잘 쓰는 손 vs 반대 손</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드"># 학생 10명이 두 손으로 반응속도 게임을 했어요 (각자의 평균, ms)
+dom &lt;- c(252, 263, 262, 293, 278, 289, 310, 311, 299, 271)   # 잘 쓰는 손
+non &lt;- c(260, 270, 278, 314, 282, 291, 338, 300, 318, 301)   # 반대 손
+d &lt;- non - dom    # 사람마다 (반대 손 − 잘 쓰는 손)
+d
+mean(d)
+t.test(d, mu = 0) # 차이의 평균이 0인가?</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div><div class="cell pr" data-k="m2q"><p class="lab"><span class="tag t2">연습</span>20ms 이상 느릴까?</p><p class="q">같은 데이터로 "반대 손이 평균 <b>20ms보다 더</b> 느리다"고 할 수 있는지 검정해 보세요. <code>mu = 20</code>, <code>alternative = "greater"</code>를 쓰면 돼요.</p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드" placeholder="여기에 직접 코드를 써 보세요"></textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="sa" aria-expanded="false">정답 보기</button><button class="rs">지우기</button><button class="cp">복사</button></div><div class="ans" hidden><div class="ah"><span>정답 예시</span><button class="ins">편집창에 넣기</button></div><pre>d &lt;- non - dom
+t.test(d, mu = 20, alternative = "greater")</pre></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 정리 ============ -->
+<section id="wrap" class="band alt">
+  <div class="in">
+    <h2>3일 동안 배운 것</h2>
+    <div class="sum">
+      <div><b>1일차: 데이터를 요약한다</b>변수 종류를 보고, 평균·중앙값·표준편차와 그래프로 데이터의 모양을 읽어요.</div>
+      <div><b>2일차: 우연의 모양을 안다</b>표본은 흔들리지만, 표본평균의 흔들림은 정규분포 N(μ, σ²/n)를 따라요.</div>
+      <div><b>3일차: 흔들림을 감안해 말한다</b>신뢰구간은 "얼마쯤", 검정은 "정말 그런가"에 답해요. p-value는 H₀가 맞을 확률이 아니라, H₀가 맞다면 이런 데이터가 나올 확률이에요.</div>
+    </div>
+    <h2 style="font-size:clamp(22px,2.6vw,28px)">과제</h2>
+    <div class="hw">
+      <details><summary><span class="n">1</span>치킨 배달 예제에서 16번이 아니라 64번 시켜 먹었다면 95% 신뢰구간의 폭은 어떻게 될까요? 직접 계산해 확인하세요.</summary><div><p class="hint">힌트: 구간의 폭은 2 × z × σ / √n이에요. n이 4배가 되면 √n은 몇 배가 될까요?</p></div></details>
+      <details><summary><span class="n">2</span>"20번 중 앞면 15번(75%)"과 "100번 중 앞면 60번(60%)" 중 어느 쪽이 "이상한 동전"이라는 더 강한 증거일까요? 두 p-value를 비교하고 이유를 한 문장으로 쓰세요.</summary><div><p class="hint">힌트: 비율만 보면 75%가 60%보다 훨씬 이상해 보이는데, p-value는 생각보다 비슷하게 나와요. 던진 횟수가 많을수록 우연으로 생기는 흔들림(비율의 표준오차)이 작아지기 때문이에요.</p></div></details>
+      <details><summary><span class="n">3</span>SSR 확률 3%인 게임에서 1000번 뽑았을 때, SSR이 몇 번 이하로 나와야 α = 0.05에서 "표기된 확률보다 낮다"고 할 수 있을까요?</summary><div><p class="hint">힌트: 기대 횟수는 1000 × 0.03 = 30번이에요. 개수를 30, 25, 20, …으로 바꿔 가며 prop.test의 p-value가 0.05보다 작아지는 지점을 찾아보세요.</p><pre>prop.test(25, 1000, p = 0.03, alternative = "less", correct = FALSE)</pre></div></details>
+    </div>
+  </div>
+</section>
+<footer class="band"><div class="in"><p>R은 webR(웹 브라우저용 R)로 실행되며, 처음 열 때 약 22MB를 한 번 내려받습니다. 빛의 속도 데이터(morley)는 R에 들어 있는 Michelson(1879)의 측정값입니다.</p></div></footer>
+
+<div id="rpill" role="status"><i></i><span id="rmsg">R 준비 중…</span></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const probe=document.createElement('span');probe.style.display='none';document.body.appendChild(probe);
+const col=v=>{probe.style.color=`var(--${v})`;return getComputedStyle(probe).color};
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const sd=a=>{if(a.length<2)return NaN;const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1))};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(svg){const w=svg.clientWidth||320,h=svg.clientHeight||200;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);return[w,h]}
+function press(box,btn){for(const b of box.querySelectorAll('button'))b.setAttribute('aria-pressed',b===btn)}
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const dnorm=(x,m,s)=>Math.exp(-(((x-m)/s)**2)/2)/(s*Math.sqrt(2*Math.PI));
+function erf(x){const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x>=0?y:-y}
+const pnorm=(x,m=0,s=1)=>.5*(1+erf((x-m)/(s*Math.SQRT2)));
+function niceStep(r,t){const raw=r/t,p=10**Math.floor(Math.log10(raw)),f=raw/p;return(f<1.5?1:f<3.5?2:f<7.5?5:10)*p}
+const fmt=(v,d=2)=>Number.isFinite(v)?v.toFixed(d):'–';
+
+/* ===== 점추정 ===== */
+const PT_MU=167.8,PT_SD=8,PT_N=25;let ptHist=[],ptShow=false;
+function ptDraw1(){let s=0;for(let i=0;i<PT_N;i++)s+=PT_MU+PT_SD*gauss();ptHist.push(s/PT_N)}
+function drawPt(){const svg=$('ptsvg'),[W,H]=size(svg),pl=16,pr=16,x0=162,x1=174,X=v=>pl+(v-x0)/(x1-x0)*(W-pl-pr),base=H-28;
+  let s=`<line x1="${pl}" x2="${W-pr}" y1="${base}" y2="${base}" stroke="var(--line)"/>`;
+  for(let v=x0;v<=x1;v+=2)s+=`<text x="${X(v)}" y="${base+18}" text-anchor="middle" font-size="12" fill="var(--mute)">${v}</text>`;
+  const r=5,cnt={};ptHist.forEach((v,i)=>{const b=Math.round(v/0.4),c=cnt[b]=(cnt[b]||0)+1,y=base-r-(c-1)*(2*r+1);if(y<r)return;const last=i===ptHist.length-1;
+    s+=`<circle cx="${X(b*0.4)}" cy="${y}" r="${r}" fill="var(--${last?'m':'ink'})" opacity="${last?1:.5}"/>`});
+  if(ptShow)s+=`<line x1="${X(PT_MU)}" x2="${X(PT_MU)}" y1="8" y2="${base}" stroke="var(--a)" stroke-width="3"/><text x="${X(PT_MU)+6}" y="18" font-size="13" font-weight="700" fill="var(--ink)">진짜 μ = ${PT_MU}</text>`;
+  if(!ptHist.length)s+=`<text x="${W/2}" y="${base/2+6}" text-anchor="middle" font-size="14" fill="var(--mute)">버튼을 눌러 표본평균 x̄를 쌓아 보세요 (cm)</text>`;
+  svg.innerHTML=s;$('ptB').textContent=ptHist.length;$('ptLast').textContent=ptHist.length?ptHist[ptHist.length-1].toFixed(1):'–';$('ptMu').textContent=ptShow?PT_MU:'?'}
+$('pt1').onclick=()=>{ptDraw1();drawPt()};$('pt10').onclick=()=>{for(let i=0;i<10;i++)ptDraw1();drawPt()};
+$('ptShow').onclick=e=>{ptShow=!ptShow;e.currentTarget.setAttribute('aria-pressed',ptShow);e.currentTarget.textContent=ptShow?'진짜 μ 숨기기':'진짜 μ 보기';drawPt()};
+$('ptReset').onclick=()=>{ptHist=[];drawPt()};
+
+/* ===== 신뢰구간 ===== */
+const CI_MU=50,CI_SD=10,ZC={'0.90':1.6449,'0.95':1.96,'0.99':2.5758};
+let ciN=25,ciC='0.95',ciAll=[],ciTotal=0,ciHit=0,ciQueue=0,ciRaf=0,ciNew=-1;
+function ciOne(){let s=0;for(let i=0;i<ciN;i++)s+=CI_MU+CI_SD*gauss();const m=s/ciN,h=ZC[ciC]*CI_SD/Math.sqrt(ciN),hit=m-h<CI_MU&&CI_MU<m+h;
+  ciAll.push({m,h,hit});if(ciAll.length>100)ciAll.shift();ciTotal++;if(hit)ciHit++}
+function drawCi(){const svg=$('cisvg'),[W,H]=size(svg),pl=12,pr=12,pt=26,pb=30,x0=30,x1=70,X=v=>pl+(Math.max(x0,Math.min(x1,v))-x0)/(x1-x0)*(W-pl-pr),rowH=(H-pt-pb)/100;
+  let s='';for(let v=x0;v<=x1;v+=5)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${pt}" y2="${H-pb}" stroke="var(--line)"/><text x="${X(v)}" y="${H-pb+18}" text-anchor="middle" font-size="12" fill="var(--mute)">${v}</text>`;
+  s+=`<line x1="${X(CI_MU)}" x2="${X(CI_MU)}" y1="${pt-8}" y2="${H-pb}" stroke="var(--a)" stroke-width="3"/><text x="${X(CI_MU)}" y="${pt-12}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">진짜 μ = 50</text>`;
+  const sw=Math.max(1.5,Math.min(4,rowH*.6));
+  ciAll.forEach((c,i)=>{const y=pt+(i+.5)*rowH,col=c.hit?'b':'m',isNew=i===ciAll.length-1&&ciNew>=0;
+    s+=`<line x1="${X(c.m-c.h)}" x2="${X(c.m+c.h)}" y1="${y}" y2="${y}" stroke="var(--${col})" stroke-width="${c.hit?sw:sw+1.2}" stroke-linecap="round"/>`;
+    if(rowH>=3||isNew)s+=`<circle cx="${X(c.m)}" cy="${y}" r="${Math.max(1.6,sw*.8)}" fill="var(--ink)"/>`});
+  if(!ciAll.length)s+=`<text x="${W/2}" y="${(H)/2}" text-anchor="middle" font-size="14" fill="var(--mute)">"구간 1개"를 눌러 시작하세요</text>`;
+  svg.innerHTML=s;
+  $('ciB').textContent=ciTotal.toLocaleString('ko-KR');$('ciCov').textContent=ciTotal?(100*ciHit/ciTotal).toFixed(1)+'%':'–';$('ciW').textContent=(2*ZC[ciC]*CI_SD/Math.sqrt(ciN)).toFixed(2)}
+function ciTick(){ciRaf=0;if(ciQueue>0){const k=Math.min(ciQueue,reduce?ciQueue:2);for(let i=0;i<k;i++)ciOne();ciQueue-=k;ciNew=0;drawCi();if(ciQueue>0)ciRaf=requestAnimationFrame(ciTick)}}
+function ciAdd(k){ciQueue+=k;if(!ciRaf)ciRaf=requestAnimationFrame(ciTick)}
+$('ci1').onclick=()=>ciAdd(1);$('ci20').onclick=()=>ciAdd(20);
+$('ci100').onclick=()=>{ciQueue=0;for(let i=0;i<100;i++)ciOne();drawCi()};
+function ciReset(){ciQueue=0;ciAll=[];ciTotal=0;ciHit=0;drawCi()}
+$('ciReset').onclick=ciReset;
+$('cin').onclick=e=>{const b=e.target.closest('button');if(!b)return;press($('cin'),b);ciN=+b.dataset.n;ciReset()};
+$('cic').onclick=e=>{const b=e.target.closest('button');if(!b)return;press($('cic'),b);ciC=b.dataset.c;ciReset()};
+
+/* ===== 동전 검정 ===== */
+function dbinomAll(n,p){const out=[Math.pow(1-p,n)];for(let k=0;k<n;k++)out.push(out[k]*(n-k)/(k+1)*p/(1-p));return out}
+const CO=dbinomAll(20,.5);
+function drawCo(){const k=+$('cok').value;$('cokv').textContent=k;const svg=$('cosvg'),[W,H]=size(svg),pl=42,pr=10,pt=12,pb=36,iw=W-pl-pr,ih=H-pt-pb,bw=iw/21,ymax=.2,Y=v=>pt+ih-v/ymax*ih;
+  let s='';for(let v=0;v<=.2001;v+=.05)s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v.toFixed(2)}</text>`;
+  CO.forEach((p,i)=>{const on=i>=k;s+=`<rect x="${pl+i*bw+bw*.12}" y="${Y(p)}" width="${bw*.76}" height="${Y(0)-Y(p)}" fill="var(--${on?'m':'b'})" opacity="${on?.85:.45}" rx="2"/>`;
+    if(i%2===0)s+=`<text x="${pl+i*bw+bw/2}" y="${H-pb+16}" text-anchor="middle" font-size="12" fill="var(--mute)">${i}</text>`});
+  s+=`<text x="${pl+iw/2}" y="${H-3}" text-anchor="middle" font-size="13" fill="var(--mute)">공정한 동전 20번 중 앞면 수</text>`;
+  svg.innerHTML=s;const p=CO.slice(k).reduce((a,b)=>a+b,0);
+  $('coLab').textContent=`p-value = P(X ≥ ${k})`;$('coP').textContent=p<0.0001?p.toExponential(1):p.toFixed(4);
+  $('coD').textContent=p<0.05?'H₀ 기각: 동전이 이상해요':'기각 못 함: 우연일 수 있어요';$('coD').style.color=p<0.05?'var(--m)':'var(--ink)'}
+$('cok').addEventListener('input',drawCo);
+
+/* ===== p-value ===== */
+const PV_MU=14,PV_SD=10.7;let pvN=30,pvAlt='greater';
+function drawPv(){const xb=+$('pvx').value;$('pvxv').textContent=xb.toFixed(2);const se=PV_SD/Math.sqrt(pvN),z=(xb-PV_MU)/se;
+  const p=pvAlt==='greater'?1-pnorm(z):2*(1-pnorm(Math.abs(z)));
+  const svg=$('pvsvg'),[W,H]=size(svg),pl=14,pr=14,pt=30,pb=40,x0=PV_MU-4*se,x1=PV_MU+4*se,X=v=>pl+(v-x0)/(x1-x0)*(W-pl-pr),ymax=dnorm(PV_MU,PV_MU,se)*1.1,Y=v=>H-pb-v/ymax*(H-pt-pb);
+  let s='',path='';for(let i=0;i<=200;i++){const v=x0+(x1-x0)*i/200;path+=(i?'L':'M')+X(v).toFixed(1)+' '+Y(dnorm(v,PV_MU,se)).toFixed(1)}
+  const shade=(a,b)=>{a=Math.max(x0,a);b=Math.min(x1,b);if(b<=a)return'';let d=`M${X(a)} ${Y(0)}`;for(let i=0;i<=80;i++){const v=a+(b-a)*i/80;d+=`L${X(v).toFixed(1)} ${Y(dnorm(v,PV_MU,se)).toFixed(1)}`}return`<path d="${d}L${X(b)} ${Y(0)}Z" fill="var(--m)" opacity=".5"/>`};
+  const dist=Math.abs(xb-PV_MU);
+  if(pvAlt==='greater')s+=shade(xb,x1);else{s+=shade(PV_MU+dist,x1);s+=shade(x0,PV_MU-dist)}
+  for(let k=-3;k<=3;k++){const v=PV_MU+k*se;s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${Y(0)}" y2="${Y(0)+5}" stroke="var(--mute)"/><text x="${X(v)}" y="${Y(0)+19}" text-anchor="middle" font-size="12" fill="var(--mute)">${v.toFixed(1)}</text>`}
+  s+=`<text x="${X(PV_MU)}" y="${H-4}" text-anchor="middle" font-size="12" fill="var(--mute)">H₀가 맞을 때 x̄의 분포 N(14, ${se.toFixed(2)}²)</text>`;
+  s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/><path d="${path}" fill="none" stroke="var(--b)" stroke-width="2.5"/>`;
+  s+=`<line x1="${X(PV_MU)}" x2="${X(PV_MU)}" y1="${Y(ymax/1.1)}" y2="${Y(0)}" stroke="var(--b)" stroke-dasharray="3 3"/>`;
+  const xv=Math.max(x0,Math.min(x1,xb)),anc=X(xv)>W-60?'end':X(xv)<60?'start':'middle';
+  s+=`<line x1="${X(xv)}" x2="${X(xv)}" y1="${pt-6}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="2.5"/><text x="${X(xv)}" y="${pt-12}" text-anchor="${anc}" font-size="13" font-weight="700" fill="var(--ink)">관찰한 x̄ = ${xb.toFixed(2)}${xb>x1||xb<x0?' (화면 밖)':''}</text>`;
+  svg.innerHTML=s;
+  $('pvz').textContent=z.toFixed(2);$('pvp').textContent=p<0.0001?p.toExponential(1):p.toFixed(4);$('pvse').textContent=se.toFixed(2);
+  const v=$('pvV');v.className='verdict '+(p<0.05?'rej':'keep');
+  v.textContent=p<0.05?`p = ${p<0.0001?p.toExponential(1):p.toFixed(4)} < 0.05 → H₀ 기각. ${pvAlt==='greater'?'홈런이 늘었다':'평균이 14와 다르다'}고 볼 근거가 있어요.`:`p = ${p.toFixed(4)} ≥ 0.05 → H₀를 기각하지 못해요. 이 정도 차이는 우연으로도 충분히 나와요.`}
+$('pvx').addEventListener('input',drawPv);
+$('pvn').onclick=e=>{const b=e.target.closest('button');if(!b)return;press($('pvn'),b);pvN=+b.dataset.n;drawPv()};
+$('pvalt').onclick=e=>{const b=e.target.closest('button');if(!b)return;press($('pvalt'),b);pvAlt=b.dataset.a;drawPv()};
+
+/* ===== 시작 ===== */
+drawPt();drawCi();drawCo();drawPv();
+const ro3=new ResizeObserver(()=>{drawPt();drawCi();drawCo();drawPv()});
+for(const id of['ptsvg','cisvg','cosvg','pvsvg'])ro3.observe($(id));
+
+/* ===== R 셀 연결 ===== */
+const cells=[...document.querySelectorAll('.cell')];
+const fit=ta=>{ta.style.height='auto';ta.style.height=(ta.scrollHeight+4)+'px'};
+cells.forEach(c=>{const ta=c.querySelector('textarea');ta.dataset.orig=ta.value;
+  c.querySelector('.run').addEventListener('click',()=>window.D1.run?.(c,'all'));
+  c.querySelector('.runl').addEventListener('click',()=>window.D1.run?.(c,'line'));
+  const sa=c.querySelector('.sa'),ans=c.querySelector('.ans');
+  if(sa)sa.addEventListener('click',()=>{const open=ans.hidden;ans.hidden=!open;sa.setAttribute('aria-expanded',open);sa.textContent=open?'정답 숨기기':'정답 보기'});
+  c.querySelector('.ins')?.addEventListener('click',()=>{ta.value=ans.querySelector('pre').textContent;fit(ta)});
+  c.querySelector('.rs').addEventListener('click',()=>{ta.value=ta.dataset.orig;fit(ta)});
+  c.querySelector('.cp').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(ta.value);b.textContent='복사됨'}catch{ta.select();b.textContent='선택됨'}setTimeout(()=>b.textContent='복사',1500)});
+  ta.addEventListener('input',()=>fit(ta));
+  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();window.D1.run?.(c,e.shiftKey?'all':'line');return}if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ta.setRangeText('  ',ta.selectionStart,ta.selectionEnd,'end')}});
+});
+window.D1={n:()=>1,defineR:()=>(typeof PRELUDE_R!=='undefined'?PRELUDE_R:'invisible(NULL)'),run:null};
+window.claude?.hot?.snapshot?.(()=>({codes:Object.fromEntries(cells.map(c=>[c.dataset.k,c.querySelector('textarea').value]))}));
+function bootCells(d){if(d&&d.codes)cells.forEach(c=>{const v=d.codes[c.dataset.k];if(typeof v==='string')c.querySelector('textarea').value=v});cells.forEach(c=>fit(c.querySelector('textarea')))}
+window.claude?.hot?.ready?window.claude.hot.ready(bootCells):bootCells(window.claude?.hot?.data??null);
+}
+</script>
+<script type="module">
+const $=id=>document.getElementById(id);
+const pill=$('rpill'),msg=$('rmsg');
+let webR=null,shelter=null,ready=false,busy=false;
+const t0=performance.now();
+const timer=setInterval(()=>{if(!ready)msg.textContent=`R 내려받는 중… 약 22MB · ${Math.round((performance.now()-t0)/1000)}초`},500);
+function show(out,items,err){
+  out.replaceChildren(...items);
+  if(err){const p=document.createElement('pre');p.className='e';p.textContent=err;out.append(p)}
+  if(!out.childNodes.length){const p=document.createElement('p');p.className='empty';p.textContent='(출력 없음)';out.append(p)}
+}
+async function exprStatus(code){
+  return await webR.evalRString(`tryCatch({parse(text=${JSON.stringify(code)}); "ok"}, error=function(e) if (grepl("end of input", conditionMessage(e))) "inc" else "err")`);
+}
+async function pick(ta){
+  const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
+  const lines=v.split('\n'),starts=[];let p=0;for(const l of lines){starts.push(p);p+=l.length+1}
+  const lineOf=pos=>{let i=0;while(i+1<lines.length&&starts[i+1]<=pos)i++;return i};
+  if(b>a){return{code:v.slice(a,b),next:b}}
+  const i=lineOf(a);let found=null;
+  outer:for(let st=i;st>=Math.max(0,i-20);st--){
+    for(let e=i;e<Math.min(lines.length,i+40);e++){
+      const code=lines.slice(st,e+1).join('\n'),r=await exprStatus(code);
+      if(r==='ok'){found={code,last:e};break outer}
+      if(r==='err')break;
+    }
+  }
+  if(!found)found={code:lines[i],last:i};
+  let n=found.last+1;while(n<lines.length&&!lines[n].trim())n++;
+  return{code:found.code,next:n<lines.length?starts[n]:v.length};
+}
+function echo(code){const e=document.createElement('pre');e.className='echo';e.textContent=code.split('\n').map((l,k)=>(k?'+ ':'> ')+l).join('\n');return e}
+async function run(cell,mode){
+  if(!ready||busy)return;
+  const ta=cell.querySelector('textarea'),out=cell.querySelector('.out'),btns=cell.querySelectorAll('.run,.runl');
+  busy=true;btns.forEach(b=>b.disabled=true);
+  let code=ta.value,next=null;
+  try{
+    if(!code.trim()){show(out,[],'코드를 먼저 써 보세요. 막히면 "정답 보기"를 눌러 보세요.');return}
+    if(mode==='line'){const r=await pick(ta);code=r.code;next=r.next}
+    const put=(items,err)=>{
+      if(mode==='line'){if(out.querySelector('.empty'))out.replaceChildren();out.append(echo(code),...items);if(err){const p=document.createElement('pre');p.className='e';p.textContent=err;out.append(p)}out.scrollTop=out.scrollHeight}
+      else show(out,items,err);
+    };
+    if(/___/.test(code)){put([],'빈칸(___)을 먼저 채워 주세요. 막히면 "정답 보기"를 눌러 보세요.')}
+    else if(/\brt\b/.test(code)&&!window.D1.n()){put([],'아직 반응속도 기록이 없어요. 위에서 게임을 하거나 "예시 데이터 채우기"를 누른 뒤 실행하세요.')}
+    else{
+      await webR.evalRVoid(window.D1.defineR());
+      try{
+        const res=await shelter.captureR(code,{withAutoprint:true,captureStreams:true,captureConditions:false,captureGraphics:{width:600,height:420,pointsize:16,bg:"white"}});
+        const items=[];
+        for(const img of res.images){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0);items.push(c)}
+        const txt=res.output.filter(o=>o.type==='stdout'||o.type==='stderr').map(o=>o.data).join('\n');
+        if(txt){const p=document.createElement('pre');p.textContent=txt;items.push(p)}
+        put(items);
+      }catch(e){put([],'오류: '+(e&&e.message?e.message:String(e)))}
+    }
+    if(mode==='line'&&next!==null){ta.focus({preventScroll:true});ta.setSelectionRange(next,next)}
+  }finally{try{await shelter.purge()}catch{}busy=false;btns.forEach(b=>b.disabled=false)}
+}
+window.D1.run=run;
+try{
+  const {WebR,ChannelType}=await import('../webr/webr.js');
+  const base=new URL('../webr/',location.href).href;
+  webR=new WebR({baseUrl:base,repoUrl:base,channelType:ChannelType.PostMessage,interactive:false});
+  await webR.init();
+  shelter=await new webR.Shelter();
+  ready=true;clearInterval(timer);pill.className='ok';msg.textContent='R 준비 완료';setTimeout(()=>{pill.hidden=true},4000);
+  document.querySelectorAll('.cell .run,.cell .runl').forEach(b=>b.disabled=false);
+}catch(e){
+  clearInterval(timer);pill.className='err';msg.textContent='R을 불러오지 못했어요 · 코드를 복사해 RStudio에서 실행하세요';
+}
+</script>
+</body>
+</html>
