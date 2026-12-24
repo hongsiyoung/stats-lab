@@ -257,7 +257,7 @@ max(friends$height)</pre></div></div><div class="out"><p class="empty">실행하
 #strip{width:100%;height:140px;display:block;background:var(--bg);border-radius:12px}
 .tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tools button{min-height:44px;padding:6px 12px;border-radius:9px;border:0;background:var(--bg);font-size:14px}
-#mmsvg{width:100%;height:190px;display:block;touch-action:none}
+#mmsvg{width:100%;height:240px;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 .defl{margin:8px 0 14px;padding-left:20px;line-height:1.8}
 .defl li{margin:2px 0}
 </style>
@@ -308,10 +308,11 @@ min(ms)</pre></div></div><div class="out"><p class="empty">게임을 하고 실�
     <h3>평균과 중앙값: 늦게 누른 한 번에 누가 더 흔들릴까?</h3>
     <div class="two">
       <div>
-        <p>방금 구한 평균과 중앙값은 이상치에 얼마나 민감할까요? 오른쪽 점을 좌우로 끌어 보세요. 특히 점 하나를 아주 오른쪽(늦은 기록)으로 끌면, <span style="color:var(--m);font-weight:700">평균</span>은 따라가지만 <span style="color:var(--b);font-weight:700">중앙값</span>은 거의 움직이지 않아요. 중앙값은 <strong>이상치에 강하다</strong>고 말해요.</p>
+        <p>방금 구한 평균과 중앙값은 이상치에 얼마나 민감할까요? 오른쪽 점들은 위 게임에서 모은 <strong>내 반응속도 기록</strong>이에요. 점을 좌우로 끌어 보세요. 특히 점 하나를 아주 오른쪽(늦은 기록)으로 끌면, <span style="color:var(--m);font-weight:700">평균</span>은 따라가지만 <span style="color:var(--b);font-weight:700">중앙값</span>은 거의 움직이지 않아요. 중앙값은 <strong>이상치에 강하다</strong>고 말해요.</p>
       </div>
       <div class="card">
         <svg id="mmsvg" role="img" aria-label="점을 끌어 평균과 중앙값 비교"></svg>
+        <p class="hint" id="mmSrc" style="margin:4px 0 0">예시 기록 9개예요.</p>
         <div class="kv"><div><div class="k" style="color:var(--m)">평균</div><div class="v" id="mmMean">–</div></div><div><div class="k" style="color:var(--b)">중앙값</div><div class="v" id="mmMed">–</div></div><div><div class="k">표준편차</div><div class="v" id="mmSd">–</div></div></div>
         <div class="seg" style="margin-top:12px"><button class="btn" id="mmOut">아주 늦은 기록(900ms) 추가</button><button class="btn" id="mmReset">처음으로</button></div>
       </div>
@@ -436,13 +437,7 @@ footer{font-size:14px;color:var(--mute)}
 </style>
 <section id="wrap" class="band alt">
   <div class="in">
-    <h2>오늘의 정리</h2>
-    <div class="sum">
-      <div><b>먼저 변수 종류를 본다</b>양적(연속·이산)이면 평균·중앙값·표준편차와 히스토그램·상자그림, 질적(명목·순서)이면 개수·비율과 막대그래프.</div>
-      <div><b>평균과 중앙값은 다르게 반응한다</b>이상치나 한쪽으로 긴 꼬리가 있으면 평균이 끌려가요. 그럴 땐 중앙값이 대표값으로 더 믿을 만해요.</div>
-      <div><b>숫자 전에 그림을 본다</b>구간 수에 따라 히스토그램 모양이 달라지고, 상자그림은 봉우리가 몇 개인지 보여 주지 못해요. 그림마다 보여 주는 것이 달라요.</div>
-    </div>
-    <h2 style="font-size:clamp(22px,2.6vw,28px)">과제</h2>
+    <h2>과제</h2>
     <div class="hw">
       <details><summary><span class="n">1</span>반대 손 기록만 골라 평균, 중앙값, 표준편차를 구하고 잘 쓰는 손과 비교하세요.</summary><div><p class="hint">힌트: 조건에 맞는 행만 고르는 방법</p><pre>left &lt;- rt$ms[rt$hand == "반대 손"]
 mean(left)</pre></div></details>
@@ -563,7 +558,7 @@ function render(){
   $('bA').style.width=Math.min(100,nA*10)+'%';$('bB').style.width=Math.min(100,nB*10)+'%';
   const all=S.records.map(r=>r.ms);$('best').textContent=all.length?Math.min(...all)+' ms':'–';$('fs').textContent=S.fs[HANDS[0]]+S.fs[HANDS[1]];
   $('rtinfo').textContent=`지금 rt: 기록 ${all.length}개`;
-  drawStrip();if(hsrc==='rt')drawHist();if(bsrc==='rt')drawBox();
+  drawStrip();if(hsrc==='rt')drawHist();if(bsrc==='rt')drawBox();mmSync();drawMM();
 }
 function drawStrip(){
   const svg=$('strip'),[W,H]=size(svg),all=S.records.map(r=>r.ms);
@@ -579,16 +574,23 @@ function drawStrip(){
 }
 
 /* ===== 평균 vs 중앙값 끌기 ===== */
-const MM0=[230,245,250,262,270,281,290,305,320];let MM=[...MM0],drag=-1;
+const MMEX=[230,245,250,262,270,281,290,305,320];let MM0=[...MMEX],MM=[...MM0],drag=-1,mmKey=null;
+function mmSync(){  /* 게임 기록이 3개 이상이면 내 기록으로, 아니면 예시 기록으로 */
+  const all=S.records.map(r=>r.ms),key=all.join(',');if(key===mmKey)return;mmKey=key;
+  MM0=all.length>=3?all.slice(-30):[...MMEX];MM=[...MM0];
+  $('mmSrc').textContent=all.length>=3?`점 하나 = 내 반응속도 기록 하나 (${MM0.length}개${all.length>30?', 최근 30개':''})`:'예시 기록 9개예요. 위에서 게임을 하거나 "예시 데이터 채우기"를 누르면 내 기록으로 바뀌어요.'}
 const MMLO=150,MMHI=1000;
 function drawMM(){
-  const svg=$('mmsvg'),[W,H]=size(svg),L=16,R=16,X=v=>L+(v-MMLO)/(MMHI-MMLO)*(W-L-R),y=95,ink=col('ink'),mu=col('mute');
+  const svg=$('mmsvg'),[W,H]=size(svg),L=16,R=16,X=v=>L+(Math.min(MMHI,Math.max(MMLO,v))-MMLO)/(MMHI-MMLO)*(W-L-R),y=112,ink=col('ink'),mu=col('mute');
   const m=mean(MM),d=med(MM);let s=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${mu}" stroke-opacity=".4"/>`;
   for(let t=200;t<=1000;t+=200)s+=`<text x="${X(t)}" y="${H-8}" font-size="12" text-anchor="${t===1000?'end':'middle'}" fill="${mu}">${t===1000?'1000 ms':t}</text>`;
   const lab=(x,yy,txt,c,anchorBelow)=>{const tx=Math.min(W-R-60,Math.max(L+60,x));return`<text x="${tx}" y="${yy}" font-size="13" font-weight="700" text-anchor="middle" fill="${c}">${txt}</text>`};
-  s+=`<path d="M${X(m)-8},28 L${X(m)+8},28 L${X(m)},42 Z" fill="${col('m')}"/>`+lab(X(m),22,'평균 '+Math.round(m),col('m'));
-  s+=`<path d="M${X(d)-8},${y+52} L${X(d)+8},${y+52} L${X(d)},${y+38} Z" fill="${col('b')}"/>`+lab(X(d),y+70,'중앙값 '+Math.round(d),col('b'));
-  MM.forEach((v,i)=>{s+=`<circle data-i="${i}" cx="${X(v)}" cy="${y+(i%2?9:-9)}" r="10" fill="${col('a')}" stroke="${ink}" stroke-opacity=".25" style="cursor:grab"/>`});
+  const rr=MM.length>12?8:10,offs=[0,-1,1,-2,2,-3,3],placed=[],cy=[];   /* 겹치는 점은 위아래로 비켜 쌓기 */
+  MM.map((v,i)=>[X(v),i]).sort((p,q)=>p[0]-q[0]).forEach(([x,i])=>{let k=0;for(;k<offs.length-1;k++){if(!placed.some(p=>p.k===k&&Math.abs(p.x-x)<2*rr))break}placed.push({x,k});cy[i]=y+offs[k]*(2*rr-2)});
+  MM.forEach((v,i)=>{s+=`<circle data-i="${i}" cx="${X(v)}" cy="${cy[i]}" r="${rr}" fill="${col('a')}" stroke="${ink}" stroke-opacity=".25" style="cursor:grab"/>`});
+  const top=Math.min(...cy)-rr,bot=Math.max(...cy)+rr;   /* 평균은 점들 위, 중앙값은 점들 아래 */
+  s+=`<path d="M${X(m)-8},${top-20} L${X(m)+8},${top-20} L${X(m)},${top-6} Z" fill="${col('m')}"/>`+lab(X(m),top-26,'평균 '+Math.round(m),col('m'));
+  s+=`<path d="M${X(d)-8},${bot+20} L${X(d)+8},${bot+20} L${X(d)},${bot+6} Z" fill="${col('b')}"/>`+lab(X(d),bot+38,'중앙값 '+Math.round(d),col('b'));
   svg.innerHTML=s;$('mmMean').textContent=Math.round(m)+' ms';$('mmMed').textContent=Math.round(d)+' ms';$('mmSd').textContent=Math.round(sd(MM))+' ms';
   $('mmOut').textContent=MM.length>MM0.length?'늦은 기록 빼기':'아주 늦은 기록(900ms) 추가';
 }

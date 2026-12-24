@@ -120,7 +120,7 @@ footer{font-size:14px;color:var(--mute)}
 .slider input{flex:1;accent-color:var(--b);height:28px}
 .slider output{font-weight:700;font-variant-numeric:tabular-nums;min-width:4.2em;text-align:right}
 .viz{width:100%;display:block}
-#ptsvg{height:170px}
+#ptsvg{height:190px}
 #cisvg{height:clamp(360px,52vh,520px)}
 #cosvg{height:260px}
 #pvsvg{height:290px}
@@ -230,13 +230,8 @@ mean(covered)   # TRUE의 비율: 0.95 근처일까?</textarea><div class="bar2"
   hi &lt;- mean(x) + 1.645 * 10 / sqrt(25)
   lo &lt; 50 &amp; 50 &lt; hi
 })
-mean(covered)   # 0.90 근처</pre></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div><div class="cell ex" data-k="ci3"><p class="lab"><span class="tag">도전</span>140년 전 빛의 속도 측정 <span>· 신뢰구간이 진짜 값을 품을까?</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드"># 1879년 마이컬슨의 빛의 속도 측정 100번 (단위 km/s)
-speed &lt;- morley$Speed + 299000
-mean(speed)
-t.test(speed)$conf.int   # 95% 신뢰구간
-# 오늘날 알려진 빛의 속도: 299792.458 km/s. 구간 안에 있나요?</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div>
+mean(covered)   # 0.90 근처</pre></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div>
     </div>
-    <div class="note" style="margin-top:18px"><b>빛의 속도 칸을 실행해 봤다면</b> · 신뢰구간은 표본이 우연히 흔들리는 것만 고려해요. 측정 장비가 한쪽으로 치우쳐 있으면(계통 오차) 구간을 아무리 좁혀도 진짜 값을 놓칠 수 있어요. <code>t.test</code>는 σ를 모를 때 표본 표준편차로 대신 계산하는 방법이에요.</div>
   </div>
 </section>
 
@@ -318,21 +313,28 @@ binom.test(15, 20, p = 0.5, alternative = "greater")</textarea><div class="bar2"
 <!-- ============ R로 검정하기 ============ -->
 <section id="more" class="band">
   <div class="in">
-    <h2>R은 검정 함수를 이미 갖고 있어요</h2>
-    <p>계산은 R이 해 주니까, 우리가 할 일은 <strong>가설을 세우고, 맞는 함수를 고르고, 출력에서 p-value를 찾아 해석하는 것</strong>이에요. 출력에서 <code>p-value</code>가 적힌 줄을 찾아보세요.</p>
+    <h2>R로 검정하기: 비율과 평균</h2>
+    <p>비율에 대한 검정은 R의 <code>prop.test</code> 함수가 계산해 주고, 평균에 대한 z검정은 앞에서처럼 z를 구한 뒤 <code>pnorm</code>으로 p-value를 계산해요. 어느 쪽이든 우리가 할 일은 <strong>가설을 세우고, p-value를 구해 유의수준 α와 비교하고, 결론을 말로 해석하는 것</strong>이에요. <code>prop.test</code> 출력에서는 <code>p-value</code>가 적힌 줄을 찾아보세요.</p>
     <div class="cells">
 <div class="cell ex" data-k="m1"><p class="lab"><span class="tag">예시</span>비율 검정 <span>· 게임 뽑기 확률, 믿어도 될까?</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드"># 게임에서 최고 등급(SSR)이 나올 확률이 3%라고 적혀 있어요
 # 500번 뽑았더니 SSR이 8번 나왔어요. 실제 확률이 3%보다 낮은 걸까?
 8 / 500
 prop.test(8, 500, p = 0.03, alternative = "less", correct = FALSE)</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div><div class="cell pr" data-k="m1q"><p class="lab"><span class="tag t2">연습</span>친구의 뽑기 기록</p><p class="q">친구는 200번 뽑아서 SSR이 4번 나왔어요. 이 기록으로도 "표기된 3%보다 낮다"고 할 수 있을까요? 출력에서 p-value를 찾아 α = 0.05로 판단해 보세요.</p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드" placeholder="여기에 직접 코드를 써 보세요"></textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="sa" aria-expanded="false">정답 보기</button><button class="rs">지우기</button><button class="cp">복사</button></div><div class="ans" hidden><div class="ah"><span>정답 예시</span><button class="ins">편집창에 넣기</button></div><pre>4 / 200
-prop.test(4, 200, p = 0.03, alternative = "less", correct = FALSE)</pre></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div><div class="cell ex" data-k="m2"><p class="lab"><span class="tag">예시</span>짝지은 t검정 <span>· 1일차 반응속도: 잘 쓰는 손 vs 반대 손</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드"># 학생 10명이 두 손으로 반응속도 게임을 했어요 (각자의 평균, ms)
-dom &lt;- c(252, 263, 262, 293, 278, 289, 310, 311, 299, 271)   # 잘 쓰는 손
-non &lt;- c(260, 270, 278, 314, 282, 291, 338, 300, 318, 301)   # 반대 손
-d &lt;- non - dom    # 사람마다 (반대 손 − 잘 쓰는 손)
-d
-mean(d)
-t.test(d, mu = 0) # 차이의 평균이 0인가?</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div><div class="cell pr" data-k="m2q"><p class="lab"><span class="tag t2">연습</span>20ms 이상 느릴까?</p><p class="q">같은 데이터로 "반대 손이 평균 <b>20ms보다 더</b> 느리다"고 할 수 있는지 검정해 보세요. <code>mu = 20</code>, <code>alternative = "greater"</code>를 쓰면 돼요.</p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드" placeholder="여기에 직접 코드를 써 보세요"></textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="sa" aria-expanded="false">정답 보기</button><button class="rs">지우기</button><button class="cp">복사</button></div><div class="ans" hidden><div class="ah"><span>정답 예시</span><button class="ins">편집창에 넣기</button></div><pre>d &lt;- non - dom
-t.test(d, mu = 20, alternative = "greater")</pre></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div>
+prop.test(4, 200, p = 0.03, alternative = "less", correct = FALSE)</pre></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div><div class="cell ex" data-k="m2"><p class="lab"><span class="tag">예시</span>평균에 대한 z검정 <span>· 우리 반은 반응이 느릴까?</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드"># 대학생의 평균 반응속도는 250ms, 표준편차는 40ms로 알려져 있다고 해요
+# 우리 반 25명의 평균은 268ms. 우리 반이 더 느리다고 할 수 있을까?
+mu0 &lt;- 250       # 귀무가설의 평균
+sigma &lt;- 40      # 모표준편차
+n &lt;- 25          # 표본 크기
+xbar &lt;- 268      # 우리 반 평균
+z &lt;- (xbar - mu0) / (sigma / sqrt(n))
+z
+1 - pnorm(z)     # 단측 p-value: "더 느리다" 쪽(오른쪽) 꼬리 넓이</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div><div class="cell pr" data-k="m2q"><p class="lab"><span class="tag t2">연습</span>옆 반은?</p><p class="q">옆 반은 16명이고 평균이 262ms였어요. 같은 방법으로 z와 단측 p-value를 구하고, α = 0.05에서 "더 느리다"고 할 수 있는지 판단해 보세요.</p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드" placeholder="여기에 직접 코드를 써 보세요"></textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="sa" aria-expanded="false">정답 보기</button><button class="rs">지우기</button><button class="cp">복사</button></div><div class="ans" hidden><div class="ah"><span>정답 예시</span><button class="ins">편집창에 넣기</button></div><pre>mu0 &lt;- 250
+sigma &lt;- 40
+n &lt;- 16
+xbar &lt;- 262
+z &lt;- (xbar - mu0) / (sigma / sqrt(n))
+z
+1 - pnorm(z)</pre></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div>
     </div>
   </div>
 </section>
@@ -340,13 +342,7 @@ t.test(d, mu = 20, alternative = "greater")</pre></div></div><div class="out"><p
 <!-- ============ 정리 ============ -->
 <section id="wrap" class="band alt">
   <div class="in">
-    <h2>3일 동안 배운 것</h2>
-    <div class="sum">
-      <div><b>1일차: 데이터를 요약한다</b>변수 종류를 보고, 평균·중앙값·표준편차와 그래프로 데이터의 모양을 읽어요.</div>
-      <div><b>2일차: 우연의 모양을 안다</b>표본은 흔들리지만, 표본평균의 흔들림은 정규분포 N(μ, σ²/n)를 따라요.</div>
-      <div><b>3일차: 흔들림을 감안해 말한다</b>신뢰구간은 "얼마쯤", 검정은 "정말 그런가"에 답해요. p-value는 H₀가 맞을 확률이 아니라, H₀가 맞다면 이런 데이터가 나올 확률이에요.</div>
-    </div>
-    <h2 style="font-size:clamp(22px,2.6vw,28px)">과제</h2>
+    <h2>과제</h2>
     <div class="hw">
       <details><summary><span class="n">1</span>치킨 배달 예제에서 16번이 아니라 64번 시켜 먹었다면 95% 신뢰구간의 폭은 어떻게 될까요? 직접 계산해 확인하세요.</summary><div><p class="hint">힌트: 구간의 폭은 2 × z × σ / √n이에요. n이 4배가 되면 √n은 몇 배가 될까요?</p></div></details>
       <details><summary><span class="n">2</span>"20번 중 앞면 15번(75%)"과 "100번 중 앞면 60번(60%)" 중 어느 쪽이 "이상한 동전"이라는 더 강한 증거일까요? 두 p-value를 비교하고 이유를 한 문장으로 쓰세요.</summary><div><p class="hint">힌트: 비율만 보면 75%가 60%보다 훨씬 이상해 보이는데, p-value는 생각보다 비슷하게 나와요. 던진 횟수가 많을수록 우연으로 생기는 흔들림(비율의 표준오차)이 작아지기 때문이에요.</p></div></details>
@@ -354,7 +350,7 @@ t.test(d, mu = 20, alternative = "greater")</pre></div></div><div class="out"><p
     </div>
   </div>
 </section>
-<footer class="band"><div class="in"><p>R은 webR(웹 브라우저용 R)로 실행되며, 처음 열 때 약 22MB를 한 번 내려받습니다. 빛의 속도 데이터(morley)는 R에 들어 있는 Michelson(1879)의 측정값입니다.</p></div></footer>
+<footer class="band"><div class="in"><p>R은 webR(웹 브라우저용 R)로 실행되며, 처음 열 때 약 22MB를 한 번 내려받습니다.</p></div></footer>
 
 <div id="rpill" role="status"><i></i><span id="rmsg">R 준비 중…</span></div>
 <script>
@@ -380,8 +376,14 @@ function ptDraw1(){let s=0;for(let i=0;i<PT_N;i++)s+=PT_MU+PT_SD*gauss();ptHist.
 function drawPt(){const svg=$('ptsvg'),[W,H]=size(svg),pl=16,pr=16,x0=162,x1=174,X=v=>pl+(v-x0)/(x1-x0)*(W-pl-pr),base=H-28;
   let s=`<line x1="${pl}" x2="${W-pr}" y1="${base}" y2="${base}" stroke="var(--line)"/>`;
   for(let v=x0;v<=x1;v+=2)s+=`<text x="${X(v)}" y="${base+18}" text-anchor="middle" font-size="12" fill="var(--mute)">${v}</text>`;
-  const r=5,cnt={};ptHist.forEach((v,i)=>{const b=Math.round(v/0.4),c=cnt[b]=(cnt[b]||0)+1,y=base-r-(c-1)*(2*r+1);if(y<r)return;const last=i===ptHist.length-1;
-    s+=`<circle cx="${X(b*0.4)}" cy="${y}" r="${r}" fill="var(--${last?'m':'ink'})" opacity="${last?1:.5}"/>`});
+  const r0=5,tot={},cnt={},last=ptHist.length-1;ptHist.forEach(v=>{const k=Math.round(v/0.4);tot[k]=(tot[k]||0)+1});
+  const maxC=Math.max(1,...Object.values(tot)),top=ptShow?26:8,step=Math.min(2*r0+1,(base-top)/maxC);   /* 점이 많아지면 간격을 줄여 위가 잘리지 않게 */
+  if(step>=4){const r=Math.min(r0,(step-1)/2);
+    ptHist.forEach((v,i)=>{const k=Math.round(v/0.4),c=cnt[k]=(cnt[k]||0)+1,y=base-step/2-(c-1)*step;
+      s+=`<circle cx="${X(k*0.4)}" cy="${y}" r="${r}" fill="var(--${i===last?'m':'ink'})" opacity="${i===last?1:.5}"/>`})}
+  else{const bw=2*r0;   /* 아주 많으면 점 대신 막대로 */
+    for(const k in tot){const hgt=tot[k]*step;s+=`<rect x="${X(k*0.4)-bw/2}" y="${base-hgt}" width="${bw}" height="${hgt}" fill="var(--ink)" opacity=".5" rx="1"/>`}
+    const k=Math.round(ptHist[last]/0.4);s+=`<rect x="${X(k*0.4)-bw/2}" y="${base-tot[k]*step}" width="${bw}" height="${Math.max(2,step)}" fill="var(--m)"/>`}
   if(ptShow)s+=`<line x1="${X(PT_MU)}" x2="${X(PT_MU)}" y1="8" y2="${base}" stroke="var(--a)" stroke-width="3"/><text x="${X(PT_MU)+6}" y="18" font-size="13" font-weight="700" fill="var(--ink)">진짜 μ = ${PT_MU}</text>`;
   if(!ptHist.length)s+=`<text x="${W/2}" y="${base/2+6}" text-anchor="middle" font-size="14" fill="var(--mute)">버튼을 눌러 표본평균 x̄를 쌓아 보세요 (cm)</text>`;
   svg.innerHTML=s;$('ptB').textContent=ptHist.length;$('ptLast').textContent=ptHist.length?ptHist[ptHist.length-1].toFixed(1):'–';$('ptMu').textContent=ptShow?PT_MU:'?'}

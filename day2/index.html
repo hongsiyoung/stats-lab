@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2027 예비대학 Day 2 · 확률분포와 중심극한정리</title>
-<meta name="claude:search" content="예비대학 통계 실습 2일차: 확률변수와 확률분포, 이항분포, 포아송분포, 정규분포, 모집단과 표본, 중심극한정리를 애니메이션과 브라우저 R(webR)로 실습">
+<meta name="claude:search" content="예비대학 통계 실습 2일차: 확률변수와 확률분포, 이항분포, 정규분포, 모집단과 표본, 중심극한정리를 애니메이션과 브라우저 R(webR)로 실습">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
@@ -160,8 +160,8 @@ footer{font-size:14px;color:var(--mute)}
 .slider output{font-weight:700;font-variant-numeric:tabular-nums;min-width:4.2em;text-align:right}
 .viz{width:100%;display:block}
 #bagsvg{max-width:420px;margin:0 auto}
-#phsvg{height:150px;margin-top:8px}
-#bsvg,#psvg{height:300px}
+#phsvg{height:180px;margin-top:8px}
+#bsvg{height:300px}
 #nsvg{height:280px}
 #rvdist{height:210px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:6px}
@@ -181,6 +181,16 @@ footer{font-size:14px;color:var(--mute)}
 .defs>div{background:var(--panel);border-radius:14px;padding:14px 16px;border-top:4px solid var(--b)}
 .defs em{font-style:normal;font-size:14px;color:var(--b);font-weight:700;display:block}
 .defs b{display:block;margin:4px 0 6px;font-size:17px}
+.alt .defs>div{background:var(--bg)}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;margin:20px 0}
+.flow .fbox{background:var(--bg);border-radius:14px;padding:16px 18px;border:2px solid var(--b)}
+.flow .fbox em{font-style:normal;font-size:14px;font-weight:700;color:var(--b);display:block}
+.flow .fbox b{display:block;font-size:18px;margin:2px 0 6px}
+.flow .fbox span{display:block;margin-top:8px;font-size:14px;color:var(--mute)}
+.farrow{display:grid;gap:14px;text-align:center;font-weight:700}
+.farrow small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+@media(max-width:640px){.flow{grid-template-columns:minmax(0,1fr)}.farrow{grid-template-columns:1fr 1fr}}
+.alt .defs .fx{background:var(--panel)}
 .defs .fx{display:block;margin-top:8px;font-family:"IBM Plex Mono",monospace;font-size:14px;background:var(--bg);border-radius:8px;padding:6px 8px}
 .rvcard{margin-top:18px}
 .ctl2{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
@@ -227,7 +237,7 @@ footer{font-size:14px;color:var(--mute)}
       <div><b>여러 결과 → 한 값은 OK</b>앞앞뒤, 앞뒤앞, 뒤앞앞은 모두 2로 가요. 하지만 결과 하나가 두 값으로 갈 수는 없어요. 함수니까요.</div>
       <div><b>같은 Ω, 여러 확률변수</b>똑같은 동전 3개에 "앞면의 수", "상금"처럼 서로 다른 규칙을 얼마든지 붙일 수 있어요.</div>
       <div><b>이산형과 연속형</b>0, 1, 2…처럼 띄엄띄엄한 값만 가지면 이산형, 키처럼 구간 안의 어떤 실수든 될 수 있으면 연속형이에요.</div>
-      <div><b>분포의 이름</b>오늘 배울 이항·포아송·정규분포는 자주 등장하는 확률변수들의 분포에 붙인 이름이에요.</div>
+      <div><b>분포의 이름</b>오늘 배울 이항분포와 정규분포는 자주 등장하는 확률변수들의 분포에 붙인 이름이에요.</div>
     </div>
     <div class="cells">
 <div class="keys"><div><b>줄 실행</b> · <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd><span>커서가 있는 줄(또는 선택한 부분)만 실행하고 다음 줄로 넘어가요.</span></div><div><b>전체 실행</b> · <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>Enter</kbd><span>칸 전체를 실행해요. 예시를 실행해 본 뒤 연습 칸에 직접 써 보고, 막히면 정답 보기를 누르세요.</span></div></div><div class="cell ex" data-k="rv"><p class="lab"><span class="tag">예시</span>표본공간과 확률변수를 R로 <span>· 결과를 표로 만들고, 결과마다 숫자 붙이기</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드"># 동전 3개의 표본공간 Ω: 8가지 결과
@@ -292,46 +302,8 @@ mean(y)</pre></div></div><div class="out"><p class="empty">실행하면 결과�
   </div>
 </section>
 
-<!-- ============ 포아송분포 ============ -->
-<section id="pois" class="band">
-  <div class="in two">
-    <div>
-      <h2>포아송분포: 정해진 시간 동안 몇 번 일어날까</h2>
-      <p>축구 한 경기의 골 수, 한 시간 동안 걸려 오는 전화 수처럼 "일정한 시간·공간에서 드물게 일어나는 일의 횟수"는 <strong>포아송분포</strong>로 잘 설명돼요. 필요한 값은 평균 횟수 <code>λ</code>(람다) 하나뿐이에요.</p>
-      <p><strong>데이터로 확인:</strong> R 칸에 들어 있는 <code>goals</code>는 프로축구 한 시즌 380경기의 경기당 골 수예요. 평균은 한 경기 2.64골이에요. 이 데이터가 λ = 2.64인 포아송분포와 닮았을까요?</p>
-      <p class="hint">해보기: "실제 데이터 겹치기"를 켜고 λ를 움직여 노란 점(실제 비율)과 막대(이론)가 가장 잘 맞는 값을 찾아보세요.</p>
-      <div class="note"><b>생각해 보기</b> · 0 대 0 무승부, 즉 골이 하나도 안 나는 경기는 몇 %쯤일까요? 막대에서 k = 0을 보고 짐작한 뒤 R로 확인해 보세요. 포아송분포에서는 평균과 분산이 둘 다 λ예요. 골 데이터도 그런지 <code>var(goals)</code>로 확인해 보세요.</div>
-    </div>
-    <div class="card">
-      <div class="slider"><label for="pl">평균 횟수 λ</label><input type="range" id="pl" min="0.5" max="10" step="0.1" value="3"><output id="plv">3.0</output></div>
-      <svg id="psvg" class="viz" role="img" aria-label="포아송분포 막대그래프"></svg>
-      <div class="legend"><span><i style="background:var(--b);opacity:.55"></i>이론 확률 P(X = k)</span><span id="pLeg" hidden><i style="background:var(--a);border-radius:50%"></i>실제 경기 비율</span></div>
-      <div class="row"><button class="btn pri" id="pData" aria-pressed="false">실제 데이터 겹치기</button><button class="btn" id="pFit">λ를 데이터 평균(2.64)으로</button></div>
-      <div class="kv k2">
-        <div><div class="k">P(X = 0) 이론</div><div class="v" id="p0">–</div></div>
-        <div><div class="k">P(X = 5) 이론</div><div class="v" id="p5">–</div></div>
-      </div>
-    </div>
-  </div>
-  <div class="in">
-    <div class="cells">
-<div class="cell ex" data-k="po1"><p class="lab"><span class="tag">예시</span>포아송 확률 <span>· dpois(k, lambda)</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드"># 한 경기 평균 2.7골이 나는 리그에서, 한 경기에 정확히 5골이 나올 확률
-dpois(5, lambda = 2.7)
-
-# 골이 하나도 안 나올 확률 (0 대 0)
-dpois(0, lambda = 2.7)</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div><div class="cell pr" data-k="po1q"><p class="lab"><span class="tag t2">연습</span>실제 경기 데이터</p><p class="q"><code>goals</code>(380경기의 경기당 골 수)의 평균과 분산을 구하고, 골 수별 경기 수를 막대그래프로 그려 보세요. 그다음 λ = 데이터 평균일 때 0골 경기의 확률을 구해, 실제 0골 경기 비율과 비교해 보세요.</p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드" placeholder="여기에 직접 코드를 써 보세요"></textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="sa" aria-expanded="false">정답 보기</button><button class="rs">지우기</button><button class="cp">복사</button></div><div class="ans" hidden><div class="ah"><span>정답 예시</span><button class="ins">편집창에 넣기</button></div><pre>mean(goals)
-var(goals)
-barplot(table(goals), main = "경기당 골 수", xlab = "골 수", ylab = "경기 수")
-dpois(0, lambda = mean(goals))   # 이론상 0골 경기 비율
-mean(goals == 0)                 # 실제 0골 경기 비율</pre></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div><div class="cell ex" data-k="po2"><p class="lab"><span class="tag">도전</span>실제와 이론을 표로 비교 <span>· 380경기 중 k골 경기가 실제로 몇 번 vs 이론상 몇 번</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드">obs &lt;- table(factor(goals, levels = 0:8))           # 실제 경기 수
-expected &lt;- 380 * dpois(0:8, lambda = mean(goals))  # 이론상 경기 수
-round(rbind(실제 = obs, 이론 = expected), 1)</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div>
-    </div>
-  </div>
-</section>
-
 <!-- ============ 정규분포 ============ -->
-<section id="norm" class="band alt">
+<section id="norm" class="band">
   <div class="in two">
     <div>
       <h2>정규분포: 종 모양 곡선</h2>
@@ -376,23 +348,43 @@ mean(abs(z) &lt; 2)   # 이론값 약 0.954</pre></div></div><div class="out"><p
 </section>
 
 <!-- ============ 모집단과 표본 ============ -->
-<section id="pop" class="band">
-  <div class="in two">
+<section id="pop" class="band alt">
+  <div class="in">
+    <h2>모집단과 표본: 일부로 전체를 짐작하기</h2>
+    <p>지금까지는 분포를 <strong>알고 있을 때</strong> "이런 결과가 나올 확률은?"을 계산했어요. 동전이 공정하다는 걸 알았고, 키가 N(174, 7²)를 따른다는 걸 알았죠. 그런데 현실에서는 보통 반대예요. 진짜 분포는 모르고, 손에 쥔 건 데이터 몇 개뿐이에요. 그 데이터로 전체에 대해 말하는 것이 <strong>통계적 추론</strong>이고, 3일차에 배울 추정과 검정이 바로 이거예요.</p>
+    <h3>예: 우리 학교 신입생 중 민초파는 몇 %일까?</h3>
+    <p>우리 학교 신입생은 400명이에요. 민트초코를 좋아하면 <strong>민초파</strong>, 싫어하면 <strong>반민초파</strong>라고 할게요. 신입생 중 민초파가 몇 %인지 알고 싶어요.</p>
+    <p>400명 전부에게 물어보면 정확히 알 수 있지만 현실적으로 어려워요. 그래서 <strong>20명만 무작위로 뽑아서</strong> 물어보고, 그 결과로 400명 전체의 비율을 짐작해요. 각 학생의 대답은 민초파면 1, 반민초파면 0으로 기록해요.</p>
+    <div class="flow" aria-label="모집단에서 표본을 뽑고, 표본으로 모집단을 추론하는 관계">
+      <div class="fbox"><em>모집단</em><b>신입생 400명 전체</b>알고 싶은 값: 400명 중 민초파 비율<span>모비율 p (모수, 모름)</span></div>
+      <div class="farrow"><div>표본 뽑기 →<small>확률 (오늘)</small></div><div>← 추론<small>추정·검정 (3일차)</small></div></div>
+      <div class="fbox"><em>표본</em><b>무작위로 뽑은 20명</b>계산할 수 있는 값: 20명 중 민초파 비율<span>표본비율 p̂ (통계량, 계산 가능)</span></div>
+    </div>
+    <div class="defs">
+      <div><em>① 모비율 p (모수)</em><b>모집단 전체의 민초파 비율</b>400명을 다 조사해야 알 수 있는 값이에요. 우리가 알고 싶지만 모르는 값이에요.<span class="fx">p = (400명 중 민초파 수) / 400</span></div>
+      <div><em>② 표본비율 p̂ (통계량)</em><b>뽑은 표본의 민초파 비율</b>"피 햇"이라고 읽어요. 모자(^)는 "표본으로 계산해서 짐작한 값"이라는 표시예요. 20명 중 6명이 민초파면 p̂ = 6/20 = 0.3이에요.<span class="fx">p̂ = (n명 중 민초파 수) / n</span></div>
+      <div><em>③ p̂의 표본분포</em><b>p̂가 뽑을 때마다 흔들리는 모양</b>다른 20명을 뽑으면 p̂는 5/20, 9/20처럼 매번 달라져요. 그러니까 p̂도 확률변수이고, 그 분포를 <strong>표본분포</strong>라고 해요. 이 흔들림을 알면 p̂ 하나로도 p가 어디쯤 있을지 말할 수 있어요.</div>
+    </div>
+    <div class="note"><b>왜 "무작위로" 뽑아야 할까</b> · 민트초코 동아리 회원 20명에게만 물어보면 p̂는 진짜 비율보다 훨씬 크게 나와요. 이렇게 한쪽으로 치우친 표본은 아무리 많이 모아도 모집단을 닮지 않아요. 누구나 뽑힐 기회가 같도록 무작위로 뽑아야 표본이 모집단을 닮아요.</div>
+  </div>
+  <div class="in two" style="margin-top:22px">
     <div>
-      <h2>전부 볼 수 없으니 일부를 뽑아 봐요</h2>
-      <p>우리 학교 신입생 400명 중 <strong>민트초코를 좋아하는 사람(민초파)</strong>이 몇 %인지 알고 싶어요. 400명에게 다 물어보기는 힘드니까 몇 명만 뽑아서 물어보고 비율을 짐작해요. 그림의 노란 점이 민초파예요.</p>
-      <p>알고 싶은 전체(신입생 400명)를 <strong>모집단</strong>, 뽑은 일부를 <strong>표본</strong>이라고 해요. 모집단의 진짜 비율은 <strong>모수</strong>(보통 모르는 값), 표본에서 계산한 비율 <code>p̂</code>는 <strong>통계량</strong>이에요.</p>
-      <p>표본은 뽑을 때마다 달라지니까 p̂나 표본평균 x̄도 <strong>확률변수</strong>예요. 그래서 이것들에도 분포가 있어요. 바로 다음 중심극한정리가 x̄의 분포에 대한 이야기예요.</p>
-      <p class="hint">해보기: 표본을 여러 번 뽑아 보세요. p̂가 뽑을 때마다 달라지나요? 표본 크기를 10에서 50으로 키우면 아래 점들이 어떻게 모이나요?</p>
+      <h3 style="margin-top:0">해보기: p̂의 표본분포 만들기</h3>
+      <p>오른쪽 그림의 점 400개가 신입생 400명이에요. 노란 점이 민초파, 파란 점이 반민초파예요. 실제로는 누가 민초파인지 모르니까, 진짜 비율 p는 숨겨 두었어요.</p>
+      <p><b>1.</b> "표본 뽑기"를 누르면 무작위로 뽑힌 20명에 테두리가 생겨요. 그중 노란 점의 비율이 이번 표본의 p̂이고, 아래 점그림에 점 하나로 찍혀요.</p>
+      <p><b>2.</b> "10번 뽑기"를 몇 번 누르면 점이 쌓이면서 모양이 생겨요. 이 모양이 <strong>p̂의 표본분포</strong>예요.</p>
+      <p><b>3.</b> "진짜 비율 보기"를 눌러 보세요. 점들의 가운데가 진짜 비율 근처에 있나요?</p>
+      <p><b>4.</b> 표본 크기를 50명으로 바꿔 다시 쌓아 보세요. 점들이 더 좁게 모이면, 표본이 클수록 p̂가 진짜 비율에 가깝게 나온다는 뜻이에요.</p>
     </div>
     <div class="card">
       <svg id="bagsvg" class="viz" viewBox="0 0 400 400" role="img" aria-label="신입생 400명, 노란 점은 민초파, 뽑힌 사람은 테두리로 표시"></svg>
       <div class="row"><span class="hint">표본 크기</span><div class="seg" id="bagn"><button data-n="10" aria-pressed="false">10명</button><button data-n="20" aria-pressed="true">20명</button><button data-n="50" aria-pressed="false">50명</button></div></div>
       <div class="row"><button class="btn pri" id="bag1">표본 뽑기</button><button class="btn" id="bag10">10번 뽑기</button><button class="btn" id="bagShow" aria-pressed="false">진짜 비율 보기</button><button class="btn" id="bagReset">지우기</button></div>
-      <div class="kv">
+      <div class="kv k2">
         <div><div class="k">이번 표본의 p̂</div><div class="v" id="bagPh">–</div></div>
-        <div><div class="k">뽑은 횟수</div><div class="v" id="bagB">0</div></div>
-        <div><div class="k">진짜 비율</div><div class="v" id="bagTrue">?</div></div>
+        <div><div class="k">뽑은 표본 수</div><div class="v" id="bagB">0</div></div>
+        <div><div class="k">p̂들의 평균</div><div class="v" id="bagM">–</div></div>
+        <div><div class="k">p̂들의 표준편차</div><div class="v" id="bagS">–</div></div>
       </div>
       <svg id="phsvg" class="viz" role="img" aria-label="지금까지 뽑은 표본비율 p̂의 점그림"></svg>
       <p class="hint" style="margin:4px 0 0">점 하나 = 표본 하나의 p̂</p>
@@ -408,20 +400,28 @@ mint &lt;- c(rep(1, 140), rep(0, 260))
 s &lt;- sample(mint, size = 20)   # 20명 뽑기
 mean(s)   # 0과 1의 평균 = 민초파 비율</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div><div class="cell pr" data-k="p1q"><p class="lab"><span class="tag t2">연습</span>50명 뽑기</p><p class="q">이번에는 50명을 뽑아 민초파 비율을 구해 보세요. 여러 번 실행하면 값이 어떻게 달라지나요? 20명 뽑을 때보다 덜 흔들리나요?</p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드" placeholder="여기에 직접 코드를 써 보세요"></textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="sa" aria-expanded="false">정답 보기</button><button class="rs">지우기</button><button class="cp">복사</button></div><div class="ans" hidden><div class="ah"><span>정답 예시</span><button class="ins">편집창에 넣기</button></div><pre>mint &lt;- c(rep(1, 140), rep(0, 260))
 s &lt;- sample(mint, size = 50)
-mean(s)</pre></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div>
+mean(s)</pre></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div><div class="cell ex" data-k="p2"><p class="lab"><span class="tag">예시</span>표본분포를 R로 <span>· replicate(횟수, 할 일): 할 일을 여러 번 반복해서 결과 모으기</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드">mint &lt;- c(rep(1, 140), rep(0, 260))
+# 20명 뽑아 민초파 비율 구하기를 1000번 반복
+phat &lt;- replicate(1000, mean(sample(mint, size = 20)))
+hist(phat, main = "표본비율의 표본분포 (n = 20)", xlab = "표본비율")
+mean(phat)   # 진짜 비율 0.35 근처
+sd(phat)     # 표본비율이 흔들리는 정도</textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="rs">원래대로</button><button class="cp">복사</button></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div><div class="cell pr" data-k="p2q"><p class="lab"><span class="tag t2">연습</span>표본을 크게 하면?</p><p class="q">20명 대신 <b>80명</b>씩 뽑아서 같은 방법으로 표본분포를 그려 보세요. <code>sd(phat)</code>는 20명일 때와 비교해 어떻게 달라지나요?</p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드" placeholder="여기에 직접 코드를 써 보세요"></textarea><div class="bar2"><button class="run" disabled>전체 실행</button><button class="runl" disabled>줄 실행</button><button class="sa" aria-expanded="false">정답 보기</button><button class="rs">지우기</button><button class="cp">복사</button></div><div class="ans" hidden><div class="ah"><span>정답 예시</span><button class="ins">편집창에 넣기</button></div><pre>phat &lt;- replicate(1000, mean(sample(mint, size = 80)))
+hist(phat, main = "표본비율의 표본분포 (n = 80)", xlab = "표본비율")
+mean(phat)
+sd(phat)     # n = 20일 때의 약 절반</pre></div></div><div class="out"><p class="empty">실행하면 결과가 여기에 나와요.</p></div></div>
     </div>
   </div>
 </section>
 
 <!-- ============ 중심극한정리 ============ -->
-<section id="clt-intro" class="band alt">
+<section id="clt-intro" class="band">
   <div class="in">
     <h2>중심극한정리: 평균을 내면 종 모양이 된다</h2>
-    <p>표본평균 x̄도 표본을 뽑을 때마다 달라지는 확률변수예요. 모집단이 어떤 모양이든(주사위처럼 평평하든, 한쪽으로 치우쳤든, 봉우리가 둘이든) <strong>n개를 뽑아 평균 낸 값 x̄</strong>의 분포는 n이 충분히 클 때 정규분포에 가까워져요. 가운데는 모집단 평균 <code>μ</code>, 퍼진 정도는 <code>σ/√n</code>이에요.</p>
+    <p>이번에는 비율 대신 평균을 봐요. 표본으로 계산한 평균을 <strong>표본평균 x̄</strong>("엑스 바"), 모집단 전체의 평균을 <strong>모평균 μ</strong>("뮤")라고 해요. 표본평균 x̄도 뽑을 때마다 달라지니까, x̄가 어떻게 흔들리는지(<strong>x̄의 표본분포</strong>)를 봐요. 모집단이 어떤 모양이든(주사위처럼 평평하든, 한쪽으로 치우쳤든, 봉우리가 둘이든) n개를 뽑아 평균 낸 x̄의 분포는 n이 충분히 크면 정규분포에 가까워져요. 가운데는 모평균 <code>μ</code>, 퍼진 정도는 <code>σ/√n</code>이에요. 이것이 <strong>중심극한정리</strong>예요.</p>
     <p class="hint">해보기: 위쪽 칸(모집단)에서 n개가 떨어지고, 가운데에서 평균 x̄를 낸 뒤, 아래 히스토그램에 쌓여요. 모집단 모양과 n을 바꿔 보세요. "직접 그리기"로 이상한 모집단을 만들어도 결과가 같을까요?</p>
   </div>
 </section>
-<section id="sim" class="band alt">
+<section id="sim" class="band">
   <div class="in">
     <div class="ctl">
       <section>
@@ -464,7 +464,7 @@ mean(s)</pre></div></div><div class="out"><p class="empty">실행하면 결과�
   </div>
 </section>
 
-<section id="compare" class="band">
+<section id="compare" class="band alt">
   <div class="in">
     <h2>n이 커질수록 종 모양이 되고, 폭은 좁아집니다</h2>
     <p>위에서 고른 모집단에서 표본평균을 4000번씩 뽑아 본 결과입니다. 네 그림은 가로축이 같습니다. 아래 파란 막대의 길이는 표본평균의 표준편차 σ/√n 입니다. n이 4배가 되면 폭은 절반이 됩니다.</p>
@@ -472,10 +472,10 @@ mean(s)</pre></div></div><div class="out"><p class="empty">실행하면 결과�
   </div>
 </section>
 
-<section id="clt-r" class="band alt">
+<section id="clt-r" class="band">
   <div class="in">
     <h2>R로 중심극한정리 확인하기</h2>
-    <p><code>replicate(횟수, 할 일)</code>은 "할 일"을 여러 번 반복해서 결과를 모아 줘요. 위 애니메이션에서 한 일을 코드 몇 줄로 해 봐요.</p>
+    <p>모집단과 표본에서 쓴 <code>replicate</code>로, 위 애니메이션에서 한 일을 코드 몇 줄로 해 봐요.</p>
     <div class="cells">
 <div class="cell ex" data-k="c1"><p class="lab"><span class="tag">예시</span>주사위 평균 2000번 <span>· n = 5</span></p><div class="ed"><textarea class="code" spellcheck="false" autocapitalize="off" aria-label="R 코드"># 주사위 5개를 던져 평균 내기, 한 번
 mean(sample(1:6, 5, replace = TRUE))
@@ -500,15 +500,9 @@ hist(xbar5, breaks = 30, main = "n = 5")</pre></div></div><div class="out"><p cl
 </section>
 
 <!-- ============ 정리 ============ -->
-<section id="wrap" class="band">
+<section id="wrap" class="band alt">
   <div class="in">
-    <h2>오늘의 정리</h2>
-    <div class="sum">
-      <div><b>확률변수는 함수다</b>X : Ω → ℝ. 무작위인 건 결과 ω이고, X는 결과에 숫자를 붙이는 규칙이에요. 분포는 P(X = x) = P({ω : X(ω) = x})로 정해져요.</div>
-      <div><b>분포마다 쓰임이 있다</b>성공 횟수는 이항분포, 일정 시간 동안의 발생 횟수는 포아송분포, 연속인 측정값은 정규분포를 먼저 떠올려요.</div>
-      <div><b>표본평균도 확률변수다</b>표본은 뽑을 때마다 달라지고, 모집단 모양과 상관없이 x̄의 분포는 N(μ, σ²/n)에 가까워져요. 내일 배울 추정과 검정의 바탕이에요.</div>
-    </div>
-    <h2 style="font-size:clamp(22px,2.6vw,28px)">과제</h2>
+    <h2>과제</h2>
     <div class="hw">
       <details><summary><span class="n">1</span>동전 3개 표본공간에서 확률변수 Y = (앞면의 수) − (뒷면의 수)를 정의하고, Y의 확률분포를 표로 써 보세요.</summary><div><p class="hint">힌트: Y가 가질 수 있는 값은 −3, −1, 1, 3이에요. 각 값으로 가는 결과가 몇 개인지 세어 보세요.</p></div></details>
       <details><summary><span class="n">2</span>객관식 20문제(보기 4개)를 전부 찍었을 때 10문제 이상 맞힐 확률을 구하세요.</summary><div><p class="hint">힌트: 한 문제를 맞힐 확률은 1/4이에요. "10개 이상" = 1 − "9개 이하"</p></div></details>
@@ -727,8 +721,7 @@ const fmt=(v,d=2)=>Number.isFinite(v)?v.toFixed(d):'–';
 
 
 const SONG={"genre":["댄스","댄스","힙합","댄스","발라드","R&B","댄스","댄스","발라드","댄스","밴드","댄스","발라드","댄스","발라드","댄스","댄스","R&B","발라드","댄스","댄스","발라드","댄스","발라드","댄스","댄스","발라드","R&B","발라드","R&B","댄스","댄스","발라드","댄스","발라드","댄스","발라드","R&B","발라드","발라드","발라드","댄스","힙합","댄스","R&B","댄스","발라드","발라드","댄스","발라드","밴드","댄스","발라드","댄스","댄스","발라드","R&B","댄스","댄스","발라드","댄스","R&B","댄스","댄스","발라드","발라드","발라드","댄스","발라드","발라드","발라드","댄스","발라드","발라드","힙합","발라드","발라드","발라드","댄스","R&B","발라드","댄스","힙합","댄스","힙합","댄스","힙합","발라드","R&B","힙합","발라드","발라드","힙합","발라드","힙합","발라드","댄스","댄스","발라드","발라드","발라드","힙합","R&B","밴드","발라드","댄스","밴드","R&B","R&B","발라드","R&B","댄스","R&B","댄스","힙합","힙합","밴드","댄스","힙합","댄스","밴드","댄스","R&B","댄스","발라드","댄스","R&B","밴드","댄스","밴드","댄스","힙합","댄스","힙합","댄스","댄스","댄스","댄스","힙합","발라드","밴드","밴드","발라드","발라드","힙합","발라드","밴드","발라드","댄스","밴드","힙합","밴드","댄스","발라드","댄스","댄스","발라드","댄스","댄스","발라드","힙합","R&B","R&B","힙합","R&B","R&B","R&B","힙합","밴드","힙합","R&B","R&B","힙합","발라드","발라드","댄스","밴드","댄스","댄스","댄스","댄스","댄스","밴드","댄스","발라드","힙합","발라드","힙합","댄스","댄스","힙합","댄스","발라드","R&B","발라드","R&B","발라드","힙합","R&B","힙합","댄스","댄스","댄스","힙합","발라드","R&B","댄스","댄스","댄스","발라드","댄스","R&B","댄스","힙합","R&B","댄스","힙합","댄스","R&B","댄스","발라드","댄스","발라드","댄스","힙합","힙합","발라드","밴드","댄스","힙합","힙합","댄스","힙합","발라드","밴드","밴드","댄스","발라드","밴드","댄스","댄스","댄스","댄스","댄스","R&B","발라드","댄스","댄스","댄스","발라드","밴드","댄스","발라드","댄스","발라드","R&B","힙합","발라드","댄스","발라드","밴드","밴드","댄스","밴드","밴드","발라드","발라드","발라드","발라드","댄스","밴드","힙합","R&B","댄스","R&B","발라드","댄스","댄스","댄스","발라드","댄스","힙합","밴드","밴드","발라드","밴드","힙합","댄스","R&B","댄스","댄스","발라드","R&B","R&B","댄스","밴드","R&B","댄스","댄스","R&B"],"bpm":[121,133,101,125,67,86,119,131,68,119,140,121,70,121,57,129,143,100,66,140,118,71,130,65,118,119,66,80,64,80,121,133,67,129,67,121,74,91,64,67,73,128,107,133,91,131,77,77,125,71,128,136,63,123,124,60,77,124,121,73,114,85,134,130,65,65,71,121,65,64,85,122,62,79,100,65,68,64,134,80,83,119,89,127,97,138,105,68,91,112,72,79,98,76,102,71,129,123,62,71,66,106,94,135,69,119,140,88,82,71,86,116,71,135,93,103,129,125,106,121,134,110,82,119,73,135,98,141,130,127,122,107,130,96,110,108,129,132,87,64,131,143,68,74,85,75,144,61,127,145,94,133,126,58,124,122,69,122,121,56,103,71,81,91,87,90,95,96,132,107,96,93,98,67,68,123,140,118,116,122,119,116,147,126,76,91,67,96,129,132,111,113,67,91,68,86,61,96,83,102,114,128,129,76,80,72,141,123,133,69,138,89,117,85,82,126,76,137,79,127,67,131,84,117,102,108,77,133,128,113,95,122,103,78,140,133,134,71,136,129,113,121,123,127,77,62,124,128,118,62,132,111,61,124,65,79,103,69,119,74,148,139,121,152,139,63,75,69,69,114,125,104,77,120,68,69,130,114,128,64,122,108,132,124,71,137,105,120,85,138,122,77,81,81,130,136,97,114,123,79],"sec":[186,258,221,210,220,207,203,207,267,249,244,230,212,199,191,205,220,231,227,164,191,249,237,286,222,193,216,187,217,188,195,203,224,191,278,260,233,237,243,253,251,217,225,252,167,201,234,257,228,232,241,188,252,147,245,232,215,196,213,238,187,203,217,193,231,241,251,207,222,280,214,228,238,228,241,217,218,196,185,238,185,201,210,230,219,214,188,259,220,223,243,252,215,223,152,241,198,171,176,218,243,259,188,205,238,207,253,198,221,249,232,208,213,185,230,167,236,174,182,189,177,233,169,205,241,219,220,231,185,251,205,221,193,152,206,197,161,207,215,251,206,154,277,250,238,258,191,277,209,174,205,206,227,224,217,183,244,220,208,240,217,202,186,203,235,184,198,204,208,213,167,232,214,213,224,202,210,167,183,252,191,246,184,217,210,186,216,165,187,249,191,211,203,185,249,193,203,177,200,218,204,222,221,187,232,183,195,190,215,261,227,223,178,185,213,230,213,228,213,244,236,174,250,215,251,163,226,239,192,224,192,242,218,243,180,181,237,197,195,217,188,197,177,218,201,208,185,155,213,238,181,188,268,188,252,178,234,219,182,232,183,215,212,197,197,245,225,205,232,194,185,140,193,199,213,244,175,184,180,222,210,209,215,189,230,181,189,241,231,173,209,250,169,184,233,172,195,204,222,179],"streams":[40.5,331.2,21.1,102.4,1.0,2.9,92.3,6.1,27.3,35.6,10.0,10.2,53.7,7.6,68.1,50.0,18.1,67.2,15.9,5.7,12.7,14.7,5.3,24.1,69.8,24.0,29.0,27.7,12.2,1.3,40.3,22.1,5.5,52.6,21.4,8.5,38.7,56.9,59.4,17.2,7.1,171.7,142.4,20.1,2.1,52.0,46.1,48.2,14.4,678.9,41.5,14.0,4.2,13.5,14.5,59.5,57.7,11.3,153.0,170.1,18.5,100.2,376.2,18.5,18.3,67.9,110.3,60.5,24.5,15.5,22.7,9.5,1.0,86.1,19.3,19.5,65.1,88.9,11.3,19.4,20.1,9.1,50.7,25.0,11.6,15.1,14.2,4.4,5.5,23.1,124.8,39.7,44.2,4.6,12.4,15.1,36.5,31.5,22.5,24.0,63.2,198.6,3.4,64.8,3.8,8.4,16.9,8.6,42.4,63.6,42.4,38.0,14.5,60.4,2.9,92.9,30.5,38.0,24.5,3.1,13.3,47.0,64.3,4.7,9.6,85.3,6.4,2.3,2.2,30.4,37.0,9.5,22.7,40.5,6.1,78.6,75.8,64.8,31.2,34.8,8.7,92.9,34.1,88.3,35.6,13.9,44.1,60.2,36.5,35.4,56.2,2.2,190.7,80.4,21.2,14.3,104.7,194.5,8.9,34.6,8.3,6.1,13.5,32.1,37.3,27.8,19.1,23.8,418.0,95.0,6.8,9.1,35.3,25.8,14.8,47.2,39.6,33.7,33.5,133.3,19.4,15.6,11.2,7.8,26.1,2.3,80.8,13.7,28.3,135.9,28.7,12.3,3.0,229.2,53.6,57.2,123.2,8.1,69.6,11.4,35.5,1.7,44.1,1.2,120.6,20.2,40.3,100.3,10.4,19.0,20.2,34.7,13.3,29.2,64.2,44.4,21.7,7.9,75.8,92.3,8.4,31.7,21.5,6.7,32.3,3.5,134.6,2.1,73.2,14.3,58.1,34.3,21.3,2.6,21.4,11.2,32.8,25.7,18.9,9.2,0.9,87.8,12.0,49.3,145.6,66.5,53.1,23.6,20.9,39.3,14.0,52.8,31.6,35.3,29.7,165.7,105.9,131.6,6.5,21.4,20.9,76.7,13.5,8.8,10.1,12.2,67.1,8.0,289.1,23.9,3.1,10.5,2.9,18.2,37.2,15.9,11.0,17.8,399.0,64.9,18.8,19.1,15.4,30.2,12.7,27.3,9.8,83.5,59.4,12.6,63.5,16.6,15.6,15.5,95.1,14.4,58.2,5.8,3.5,15.5]};
-const GOALS=[1, 4, 1, 4, 5, 3, 4, 5, 2, 7, 3, 1, 3, 0, 2, 1, 3, 4, 4, 3, 2, 2, 2, 2, 1, 1, 1, 3, 1, 2, 1, 0, 1, 1, 1, 3, 1, 3, 3, 3, 1, 2, 3, 2, 3, 1, 1, 2, 2, 3, 1, 1, 1, 2, 2, 6, 6, 2, 1, 5, 1, 3, 2, 3, 2, 0, 0, 2, 1, 2, 4, 3, 5, 1, 4, 6, 5, 7, 3, 4, 1, 0, 4, 2, 3, 4, 2, 1, 3, 3, 2, 2, 5, 7, 1, 1, 4, 2, 5, 3, 8, 4, 4, 6, 2, 3, 2, 2, 4, 6, 3, 2, 2, 3, 0, 1, 3, 2, 3, 1, 0, 1, 3, 1, 2, 6, 5, 4, 6, 1, 1, 5, 5, 8, 1, 0, 6, 2, 2, 1, 2, 3, 1, 3, 3, 0, 1, 1, 2, 1, 3, 1, 2, 5, 1, 2, 2, 1, 2, 2, 2, 0, 1, 3, 5, 3, 2, 2, 4, 2, 4, 2, 2, 4, 5, 1, 3, 1, 3, 4, 4, 5, 0, 3, 3, 5, 3, 2, 1, 2, 5, 1, 2, 2, 4, 3, 5, 4, 0, 3, 2, 2, 2, 2, 2, 3, 2, 3, 3, 1, 1, 1, 4, 0, 4, 2, 3, 5, 1, 8, 1, 2, 5, 0, 3, 3, 6, 1, 4, 2, 6, 1, 2, 5, 5, 1, 0, 3, 2, 2, 1, 4, 4, 2, 5, 4, 3, 2, 5, 5, 4, 4, 0, 1, 3, 6, 4, 0, 1, 2, 3, 1, 1, 1, 4, 3, 3, 2, 4, 4, 2, 0, 3, 2, 3, 6, 1, 0, 4, 1, 1, 2, 4, 1, 2, 2, 3, 4, 1, 4, 4, 2, 2, 2, 2, 1, 1, 2, 2, 4, 6, 1, 2, 2, 2, 1, 4, 3, 3, 2, 1, 6, 7, 5, 4, 6, 6, 1, 3, 1, 2, 4, 5, 2, 0, 2, 2, 3, 2, 5, 3, 5, 2, 0, 3, 4, 3, 4, 3, 2, 5, 5, 2, 5, 3, 3, 0, 2, 0, 2, 3, 2, 3, 1, 3, 2, 2, 2, 2, 5, 3, 0, 1, 5, 1, 2, 3, 3, 4, 2, 4, 1, 3, 0, 2, 4, 2, 1, 4, 3];
-const PRELUDE_R=`songs <- data.frame(genre = factor(c(${SONG.genre.map(s=>JSON.stringify(s)).join(",")}), levels = c("발라드", "R&B", "힙합", "댄스", "밴드")), bpm = c(${SONG.bpm}), sec = c(${SONG.sec}), streams = c(${SONG.streams}))\ngoals <- c(${GOALS})`;
+const PRELUDE_R=`songs <- data.frame(genre = factor(c(${SONG.genre.map(s=>JSON.stringify(s)).join(",")}), levels = c("발라드", "R&B", "힙합", "댄스", "밴드")), bpm = c(${SONG.bpm}), sec = c(${SONG.sec}), streams = c(${SONG.streams}))`;
 /* ===== 확률변수: 표본공간 → 실수 ===== */
 const COIN=[];for(const a of[1,0])for(const b of[1,0])for(const c of[1,0])COIN.push([a,b,c]);
 const DICE=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)DICE.push([a,b]);
@@ -830,12 +823,19 @@ function drawBag(){let s='';for(let i=0;i<400;i++){const x=10+(i%20)*20,y=10+Mat
 function drawPh(){const svg=$('phsvg'),[W,H]=size(svg),pl=14,pr=14,X=v=>pl+v*(W-pl-pr)/0.8,base=H-28;
   let s=`<line x1="${pl}" x2="${W-pr}" y1="${base}" y2="${base}" stroke="var(--line)"/>`;
   for(let v=0;v<=0.8001;v+=0.1)s+=`<text x="${X(v)}" y="${base+18}" text-anchor="middle" font-size="12" fill="var(--mute)">${v.toFixed(1)}</text>`;
-  const cnt={};const r=Math.max(2.5,Math.min(5,(W-pl-pr)/0.8/bagN/2.4));
-  bagHist.forEach((h,i)=>{const key=h.toFixed(3),c=cnt[key]=(cnt[key]||0)+1;const y=base-r-(c-1)*(2*r+1);if(y<r)return;
-    s+=`<circle cx="${X(h)}" cy="${y}" r="${r}" fill="var(--${i===bagHist.length-1?'m':'ink'})" opacity="${i===bagHist.length-1?1:.55}"/>`});
+  const r0=Math.max(2.5,Math.min(5,(W-pl-pr)/0.8/bagN/2.4)),tot={};
+  bagHist.forEach(h=>{const k=h.toFixed(3);tot[k]=(tot[k]||0)+1});
+  const maxC=Math.max(1,...Object.values(tot)),top=bagShow?24:8,step=Math.min(2*r0+1,(base-top)/maxC);   /* 점이 많아지면 간격을 줄여 위가 잘리지 않게 */
+  const cnt={},last=bagHist.length-1;
+  if(step>=4){const r=Math.min(r0,(step-1)/2);
+    bagHist.forEach((h,i)=>{const k=h.toFixed(3),c=cnt[k]=(cnt[k]||0)+1,y=base-step/2-(c-1)*step;
+      s+=`<circle cx="${X(h)}" cy="${y}" r="${r}" fill="var(--${i===last?'m':'ink'})" opacity="${i===last?1:.55}"/>`})}
+  else{const bw=2*r0;   /* 아주 많으면 점 대신 막대로 */
+    for(const k in tot){const hgt=tot[k]*step;s+=`<rect x="${X(+k)-bw/2}" y="${base-hgt}" width="${bw}" height="${hgt}" fill="var(--ink)" opacity=".55" rx="1"/>`}
+    if(last>=0){const k=bagHist[last].toFixed(3);s+=`<rect x="${X(+k)-bw/2}" y="${base-tot[k]*step}" width="${bw}" height="${Math.max(2,step)}" fill="var(--m)"/>`}}
   if(bagShow)s+=`<line x1="${X(.35)}" x2="${X(.35)}" y1="6" y2="${base}" stroke="var(--a)" stroke-width="3"/><text x="${X(.35)+6}" y="16" font-size="13" font-weight="700" fill="var(--ink)">진짜 0.35</text>`;
   svg.innerHTML=s;
-  $('bagB').textContent=bagHist.length;$('bagPh').textContent=bagHist.length?bagHist[bagHist.length-1].toFixed(2):'–';$('bagTrue').textContent=bagShow?'0.35':'?'}
+  $('bagB').textContent=bagHist.length;$('bagPh').textContent=bagHist.length?bagHist[bagHist.length-1].toFixed(2):'–';$('bagM').textContent=bagHist.length?mean(bagHist).toFixed(3):'–';$('bagS').textContent=bagHist.length>1?sd(bagHist).toFixed(3):'–'}
 function bagDraw1(){const idx=[...Array(400).keys()];for(let i=0;i<bagN;i++){const j=i+Math.floor(Math.random()*(400-i));[idx[i],idx[j]]=[idx[j],idx[i]]}
   bagPick=new Set(idx.slice(0,bagN));bagHist.push(idx.slice(0,bagN).reduce((s,i)=>s+BAG[i],0)/bagN)}
 $('bag1').onclick=()=>{bagDraw1();drawBag();drawPh()};
@@ -862,18 +862,6 @@ for(const id of['bn','bp'])$(id).addEventListener('input',()=>{bSim=[];drawBinom
 $('bs100').onclick=()=>{const n=+$('bn').value,p=+$('bp').value;for(let i=0;i<100;i++)bSim.push(rbinom(n,p));drawBinom()};
 $('bs1000').onclick=()=>{const n=+$('bn').value,p=+$('bp').value;for(let i=0;i<1000;i++)bSim.push(rbinom(n,p));drawBinom()};
 $('bsClr').onclick=()=>{bSim=[];drawBinom()};
-
-/* ===== 포아송분포 ===== */
-const DISC=[25, 78, 99, 73, 49, 33, 16, 4, 3];   // goals: 0골, 1골, …인 경기 수 (합 380)
-let pData=false;
-function dpoisAll(l,K){const out=[Math.exp(-l)];for(let k=1;k<=K;k++)out.push(out[k-1]*l/k);return out}
-function drawPois(){const l=+$('pl').value;$('plv').textContent=l.toFixed(1);const K=Math.max(12,Math.ceil(l+4*Math.sqrt(l)));
-  const ps=dpoisAll(l,K),xs=ps.map((_,i)=>i);const obs=pData?xs.map(k=>(DISC[k]||0)/380):null;
-  barChart($('psvg'),{xs,ps,obs,sel:null,ymax:Math.max(...ps)*1.3,xlab:pData?'한 경기 골 수 k':'횟수 k',tick:K>16?2:1});
-  $('p0').textContent=ps[0].toFixed(4);$('p5').textContent=ps[5].toFixed(4)}
-$('pl').addEventListener('input',drawPois);
-$('pData').onclick=e=>{pData=!pData;e.currentTarget.setAttribute('aria-pressed',pData);e.currentTarget.textContent=pData?'실제 데이터 숨기기':'실제 데이터 겹치기';$('pLeg').hidden=!pData;drawPois()};
-$('pFit').onclick=()=>{$('pl').value=2.6;if(!pData)$('pData').click();else drawPois()};
 
 /* ===== 정규분포 ===== */
 let nMode='above';
@@ -902,10 +890,10 @@ document.querySelectorAll('#norm .row .btn[data-k]').forEach(btn=>btn.onclick=()
   press($('nmode'),$('nmode').querySelector('[data-m=between]'));nMode='between';$('nbrow').hidden=false;$('na').value=mu-k*sg;$('nb').value=mu+k*sg;drawNorm()});
 
 /* ===== 시작과 다시 그리기 ===== */
-function drawAllD2(){drawBag();drawPh();drawBinom();drawPois();drawNorm()}
+function drawAllD2(){drawBag();drawPh();drawBinom();drawNorm()}
 drawAllD2();
-const ro2=new ResizeObserver(()=>{drawPh();drawBinom();drawPois();drawNorm()});
-for(const id of['phsvg','bsvg','psvg','nsvg'])ro2.observe($(id));
+const ro2=new ResizeObserver(()=>{drawPh();drawBinom();drawNorm()});
+for(const id of['phsvg','bsvg','nsvg'])ro2.observe($(id));
 
 /* ===== R 셀 연결 ===== */
 const cells=[...document.querySelectorAll('.cell')];
